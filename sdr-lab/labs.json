@@ -111,12 +111,17 @@
         "Weak signal: the PLL wins only near threshold (1–2 dB) because B_L/B_ch ≈ 0.21 for WFM",
         "Receiver reference error −18.7 ± 2.5 ppm from the spectrum centroid, 0.9 σ from Lab 1",
         "Cable link at 434 MHz: carrier nulls at the Bessel zeros (< 0.01 %), line levels within 0.05 dB of |J_n(β)|², bandwidth vs Carson",
-        "Pre-lab: theory, design table and GNU Radio simulations"
+        "Pre-lab: theory, design table and GNU Radio simulations",
+        "Pre-lab, session 2 (stereo & RDS): MPX lines, separation vs carrier phase and Delay error (1 sample = 57° → 10.6 dB), de-emphasis, RDS structure, decoder design; the handed-out TX/RX flowgraphs simulated with gr-rds (PI 0xD300, PS 'TEAM-00'); stereo → RDS → mono loss order against CNR"
       ],
       "pages": [
         {
           "href": "lab-03/prelab.html",
-          "label": "Pre-lab report"
+          "label": "Pre-lab report — session 1"
+        },
+        {
+          "href": "lab-03/prelab2.html",
+          "label": "Pre-lab report — session 2 (stereo & RDS)"
         }
       ]
     }

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 3 Pre-lab, Session 2 — WFM Stereo and RDS</title>
+  <meta name="description" content="SDR Lab, Lab 3 part 2 pre-lab report (Team SDR): stereo multiplex, pilot recovery, stereo separation, de-emphasis, RDS structure and decoding, baseband noise, with GNU Radio 3.10 + gr-rds simulations of the session flowgraphs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7bdc'/%3E%3Cpath d='M4 17c3-8 5-8 8 0s5 8 8 0 5-8 8 0' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/sdr-theme.css">
+  <style>
+    .eq { font-family: var(--mono); font-size: .9rem; background: var(--bg-soft); padding: 8px 12px; border-radius: 8px; display: inline-block; margin: 4px 0; }
+    .fig { margin: 10px 0 18px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .fig img { width: 100%; height: auto; }
+    .fig figcaption { color: #5a6476; font-size: .84rem; padding: 6px 4px 0; }
+    .task { border-top: 1px solid var(--border); padding-top: 40px; margin-top: 40px; }
+    .task h2 { margin-bottom: 14px; }
+    .pdf-link { margin-left: 8px; }
+    .stage { margin: 0 0 8px; }
+    @media print {
+      :root { --bg: #fff; --bg-elev: #fff; --bg-soft: #f2f4f7; --text: #111; --text-dim: #444; --border: #ccc; }
+      .nav, footer, .page-head canvas, .no-print { display: none !important; }
+      body { font-size: 10.5pt; }
+      .page-head { padding: 0 0 12px; }
+      .task { page-break-before: auto; margin-top: 18px; padding-top: 14px; }
+      .fig, table, .eq { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+      .container { max-width: none; padding: 0; }
+    }
+    @page { size: A4; margin: 16mm 14mm; }
+  </style>
+</head>
+<body class="sdr">
+
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="../../"><span class="brand-mark">MK</span> M. A. Khoshkam</a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links">
+      <a href="../../">Home</a>
+      <a class="pill" href="../">SDR Lab</a>
+      <a href="#t7">Theory</a>
+      <a href="#t8">Design</a>
+      <a href="#sim">Simulation</a>
+      <a href="#t9">Predictions</a>
+      <a href="prelab2.pdf">PDF</a>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head scope strip">
+    <canvas data-scope data-fc="98" data-span="2.4" aria-hidden="true"></canvas>
+    <div class="container">
+      <a class="eyebrow" href="../">← SDR Lab · Lab 03 · Part 2 · Pre-lab report</a>
+      <h1>WFM Mono and Stereo, and RDS</h1>
+      <div class="course-meta">
+        <span><b>Team SDR:</b> Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+        <span><b>Course:</b> Software-Defined Radio Laboratory, Sharif University of Technology (handout: Experiment 2 “FM radio, stereo and RDS”, pre-lab for session 2)</span>
+        <span><b>Simulations:</b> the two flowgraphs handed out for the session (<span class="mono">lab02_stereo_rds_tx.grc</span>, <span class="mono">lab02_stereo_rds_rx.grc</span>) rebuilt block by block in GNU Radio 3.10.12.0 + gr-rds (radioconda), with the Pluto replaced by a cable model with noise</span>
+        <span><b>Session 1:</b> <a href="prelab.html">pre-lab report</a> · <a href="./">lab report</a></span>
+        <span class="no-print"><a class="btn pdf-link" href="prelab2.pdf">Download PDF</a></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container lab-page">
+
+  <!-- ================================================================ task 6 -->
+  <section class="task" id="t6">
+    <span class="kicker">Task 6</span>
+    <h2>One-page summary: from the FM detector output to the station name</h2>
+    <p>The <b>Quadrature Demod</b> (gain 240000/(2π·75000) = 0.509) turns the 240 kHz complex channel into the real multiplex signal (MPX) of eq. (8), scaled so that 1.0 means the full
+      75 kHz deviation. Everything after it is linear processing of this one real signal, which feeds three branches.</p>
+    <p class="stage"><b>1. Pilot and the 38 kHz carrier.</b> A complex band-pass FIR (18.98–19.02 kHz, 579 taps) keeps only the pilot and gives it as the positive-frequency
+      phasor. <b>PLL Carrier Regeneration</b> locks a unit-amplitude oscillator to it (loop bandwidth 0.001, about 250 Hz). Its output is clean and constant in level even when the pilot
+      is noisy or the programme has components near 19 kHz. Multiplying the PLL output by itself doubles the phase, and <b>Complex to Imag</b> gives a 38 kHz sine locked to the
+      subcarrier the transmitter used. The receiver needs this because the 38 kHz carrier itself is suppressed (DSB-SC), so it must be rebuilt from the pilot.</p>
+    <p class="stage"><b>2. Delay.</b> The 579-tap band-pass delays the pilot by (579−1)/2 = 289 samples (1.2 ms). The same <b>Delay</b> on the MPX path keeps the carrier and the
+      subcarrier in phase. One sample of mismatch is already 57° at 38 kHz.</p>
+    <p class="stage"><b>3. Stereo matrix.</b> L+R: low-pass at 15 kHz (transition 2 kHz) and ↓5 to 48 kHz. L−R: the delayed MPX times the 38 kHz carrier (coherent DSB-SC demodulation),
+      then the same low-pass with gain −2.1, which undoes the factor ½ of the product and the sign of the regenerated carrier. L = (L+R)+(L−R) and R = (L+R)−(L−R). Each channel then goes
+      through <b>FM Deemphasis</b> (τ = 50 µs here), the volume, and the 48 kHz <b>Audio Sink</b>. The Stereo chooser multiplies the L−R gain by 0 for mono.</p>
+    <p class="stage"><b>4. RDS down to bits.</b> A <b>Freq Xlating FIR</b> shifts 57 kHz to DC, low-passes at 7.5 kHz and decimates by 10 to 24 kHz. A <b>Rational Resampler</b>
+      19/24 gives 19 kHz, which is exactly 16 samples per RDS bit (8 per biphase half-symbol). The matched filter is an RRC pulse minus the same pulse shifted by half a bit, which is the shape of
+      one biphase symbol. It maximises the SNR and leaves one peak per bit. The <b>AGC</b> fixes the level for the loops that follow. <b>Symbol Sync</b> (zero-crossing detector, 16 samples per symbol)
+      picks one sample per bit at the eye opening. The <b>Constellation Receiver</b> (BPSK) removes the leftover carrier phase and frequency, because the receiver's 57 kHz is not locked to the pilot,
+      and decides each bit. It leaves a 180° ambiguity, which the <b>Differential Decoder</b> removes: the information is in whether consecutive bits change.</p>
+    <p class="stage"><b>5. Bits to text.</b> The gr-rds <b>RDS Decoder</b> finds block sync from the 10-bit check words and their offset words A, B, C/C′, D. It discards blocks
+      that fail the check and outputs 104-bit groups (about 11.4 per second). The <b>RDS Parser</b> reads them: block A is the PI code, and the group type sits in block B. Type 0A/0B groups
+      carry two characters of the 8-character PS name (the address is in the last 2 bits of block B), 2A carries RadioText, and 4A carries the clock. The <b>RDS Panel</b> shows PI, PS, PTY and RadioText.
+      The group counter compares the received groups with the nominal 11.4 per second, which gives the group error rate.</p>
+  </section>
+
+  <!-- ================================================================ task 7 -->
+  <section class="task" id="t7">
+    <span class="kicker">Task 7</span>
+    <h2>Theory questions</h2>
+
+    <h3 class="sub-h">7.1 Spectral lines of the MPX for L = cos(2π·1000t), R = 0</h3>
+    <p>With L+R = L−R = cos ω<sub>m</sub>t in eq. (8): 0.9·½cos ω<sub>m</sub>t gives one line at 1 kHz. The difference term is
+      0.9·½cos ω<sub>m</sub>t·sin 2ω<sub>p</sub>t = 0.225[sin(2ω<sub>p</sub>+ω<sub>m</sub>)t + sin(2ω<sub>p</sub>−ω<sub>m</sub>)t], two lines at 37 and 39 kHz with no line at 38 kHz
+      (suppressed carrier). The pilot adds 0.1 at 19 kHz.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Line</th><th class="num">Frequency</th><th class="num">Amplitude (eq. 8)</th><th class="num">dB re full deviation</th><th class="num">Deviation</th><th class="num">Handed-out TX (simulated)</th></tr></thead><tbody>
+      <tr><td>L+R</td><td class="num">1 kHz</td><td class="num">0.45</td><td class="num">−6.9</td><td class="num">33.75 kHz</td><td class="num">0.383 (0.383)</td></tr>
+      <tr><td>Pilot</td><td class="num">19 kHz</td><td class="num">0.10</td><td class="num">−20.0</td><td class="num">7.5 kHz</td><td class="num">0.100 (0.0994)</td></tr>
+      <tr><td>L−R lower sideband</td><td class="num">37 kHz</td><td class="num">0.225</td><td class="num">−13.0</td><td class="num">16.9 kHz</td><td class="num">0.191 (0.184)</td></tr>
+      <tr><td>Suppressed carrier</td><td class="num">38 kHz</td><td class="num">0</td><td class="num">—</td><td class="num">0</td><td class="num">0 (−122 dB)</td></tr>
+      <tr><td>L−R upper sideband</td><td class="num">39 kHz</td><td class="num">0.225</td><td class="num">−13.0</td><td class="num">16.9 kHz</td><td class="num">0.191 (0.183)</td></tr>
+    </tbody></table></div>
+    <p>Peak check: 0.45 cos ω<sub>m</sub>t·(1 + sin 2ω<sub>p</sub>t) ≤ 0.9, so |m| ≤ 0.9 + 0.1 = 1, which is exactly 75 kHz. Because (L+R)/2 ± (L−R)/2 never exceeds max(|L|,|R|), stereo does not
+      raise the peak deviation. The handed-out TX uses 0.425 instead of 0.9·½ and a<sub>L</sub> = 0.9, so its lines are 0.383, 0.1 and 2 × 0.191 (last column). The simulated sidebands are 0.33 dB
+      low because the receiver's ±100 kHz channel filter trims the outer FM sidebands. That is why the RX L−R gain is −2.1 and not −2.0 (Table 8). The RDS term adds a band at 57 ± 2.4 kHz with
+      rms deviation 0.92 kHz and peaks of about 2.2 kHz.</p>
+    <figure class="fig"><img src="img/s2_fig1_mpx.png" alt="Simulated MPX spectrum and line amplitudes"><figcaption><b>Fig. 1.</b> Simulated output of the Quadrature Demod in the handed-out RX, fed by the
+      handed-out TX (2.4 MS/s, 250 kHz LO offset, no noise). L+R at 1 kHz, pilot at 19 kHz, L−R sidebands at 37/39 kHz with no 38 kHz line, RDS around 57 kHz. The weak lines at odd kHz (≤ −57 dB) are
+      distortion from the channel filter.</figcaption></figure>
+
+    <h3 class="sub-h">7.2 Phase error of the regenerated carrier and stereo separation</h3>
+    <p>Write the detected MPX as a(L+R) + a(L−R) sin 2ω<sub>p</sub>t + p sin ω<sub>p</sub>t and the local carrier as sin(2ω<sub>p</sub>t + φ). The product contains
+      a(L−R) sin 2ω<sub>p</sub>t · sin(2ω<sub>p</sub>t + φ) = ½a(L−R)[cos φ − cos(4ω<sub>p</sub>t + φ)]. The other products (L+R and pilot times 38 kHz) fall at 38 ± 15 kHz, 19 kHz and 57 kHz,
+      and the 15 kHz low-pass removes them. After the gain of 2 the difference branch therefore gives <span class="eq">a(L−R) cos φ</span>, and</p>
+    <p><span class="eq">L′ = a[(1+cos φ)L + (1−cos φ)R], &nbsp; R′ = a[(1−cos φ)L + (1+cos φ)R]</span></p>
+    <p>With R = 0 the separation is L′/R′ = <span class="eq">20 log<sub>10</sub>[(1+cos φ)/(1−cos φ)] = −40 log<sub>10</sub> tan(φ/2)</span>.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phase error φ at 38 kHz</th><th class="num">5°</th><th class="num">10°</th><th class="num">20°</th><th class="num">30°</th><th class="num">57° (1 sample of Delay)</th><th class="num">90°</th></tr></thead><tbody>
+      <tr><td>Separation, formula</td><td class="num"><b>54.4 dB</b></td><td class="num"><b>42.3 dB</b></td><td class="num"><b>30.1 dB</b></td><td class="num">22.9 dB</td><td class="num">10.6 dB</td><td class="num">0 dB</td></tr>
+      <tr><td>Simulated RX chain (extra rotation of the 38 kHz carrier)</td><td class="num">53.7*</td><td class="num">49.3*</td><td class="num">31.6</td><td class="num">23.6</td><td class="num">10.8</td><td class="num">0.1</td></tr>
+      <tr><td>Equivalent pilot phase error (φ/2)</td><td class="num">2.5°</td><td class="num">5°</td><td class="num">10°</td><td class="num">15°</td><td class="num">28.5°</td><td class="num">45°</td></tr>
+    </tbody></table></div>
+    <p class="small dim">* With no added error the simulated chain already stops at 48.7 dB, limited by small gain and phase errors (the trimmed sidebands, a few degrees of residual phase). Small
+      added rotations partly cancel that residual. From 20° on the simulation follows the formula within 1.5 dB.</p>
+    <p><b>Pilot phase error after doubling.</b> If the regenerated pilot is e<sup>j(ω<sub>p</sub>t+θ)</sup>, its square is e<sup>j(2ω<sub>p</sub>t+2θ)</sup>. The phase error <b>doubles</b>
+      (φ = 2θ), and so does any timing error expressed as a phase. A pilot error of 5° costs as much as 10° at 38 kHz, 42.3 dB. For ≥ 40 dB separation the pilot must be within about 5.6° (0.8 µs).</p>
+    <figure class="fig"><img src="img/s2_fig2_separation.png" alt="Stereo separation versus phase error, Delay error and L-R gain"><figcaption><b>Fig. 2.</b> Separation of the simulated RX (L = 1 kHz tone, R = 0).
+      Left: against an added 38 kHz phase error, compared with the formula. Middle: against an error in the Delay block. ±1 sample (57°) gives 10.6 dB, ±2 samples (114°) gives −7.5 dB (R louder than L),
+      ±3 samples (171°) gives −50 dB, which means the channels are swapped. Right: against the L−R gain, where the optimum is −2.10 (48.7 dB) against 33.7 dB at −2.0.</figcaption></figure>
+
+    <h3 class="sub-h">7.3 De-emphasis</h3>
+    <p>f<sub>1</sub> = 1/(2πτ): <b>3183 Hz for 50 µs</b>, <b>2122 Hz for 75 µs</b>. Attenuation of the RC network at 10 kHz is 10 log[1 + (f/f<sub>1</sub>)²]:</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>τ</th><th class="num">f<sub>1</sub></th><th class="num">at 1 kHz</th><th class="num">at 10 kHz (RC)</th><th class="num">at 10 kHz (GNU Radio FM Deemphasis, 48 kHz)</th><th class="num">at 15 kHz (RC / GNU Radio)</th></tr></thead><tbody>
+      <tr><td>50 µs (Iran, ITU Region 1)</td><td class="num">3183 Hz</td><td class="num">0.41 dB</td><td class="num"><b>10.4 dB</b></td><td class="num">11.5 dB</td><td class="num">13.7 / 17.1 dB</td></tr>
+      <tr><td>75 µs (Americas, Korea; GNU Radio default)</td><td class="num">2122 Hz</td><td class="num">0.87 dB</td><td class="num"><b>13.7 dB</b></td><td class="num">14.9 dB</td><td class="num">17.1 / 20.6 dB</td></tr>
+    </tbody></table></div>
+    <p><b>TX with 50 µs, RX with 75 µs.</b> The net response is (1 + jf/3183)/(1 + jf/2122): −0.5 dB at 1 kHz, −2.0 dB at 3 kHz, −2.8 dB at 5 kHz, <b>−3.3 dB at 10 kHz</b>, and −3.5 dB
+      (20 log 50/75) at the top of the band. The treble is cut by about 3 dB above 5 kHz, so the sound is dull and muffled, while the noise drops slightly. The opposite mismatch (TX 75, RX 50) boosts
+      the treble by 3.3 dB and sounds bright and hissy. Iranian stations use 50 µs. The handed-out RX already has τ = 50 µs (chooser 50/75 µs), and every built-in WBFM block defaults to 75 µs.</p>
+    <figure class="fig" style="max-width:640px"><img src="img/s2_fig3_deemphasis.png" alt="De-emphasis responses"><figcaption><b>Fig. 3.</b> RC prototypes (dashed) against GNU Radio's FM Deemphasis at
+      48 kHz (solid). The digital filter follows the RC up to about 3 kHz and falls faster near f<sub>s</sub>/2. Red: the net response of the 50 µs → 75 µs mismatch.</figcaption></figure>
+
+    <h3 class="sub-h">7.4 RDS structure</h3>
+    <ul class="bul">
+      <li><b>Duration of one group:</b> 104 bits / 1187.5 bit/s = <b>87.6 ms</b>, so 11.42 groups per second.</li>
+      <li><b>Full station name:</b> 8 characters at 2 per 0A/0B group means 4 groups, at least <b>4 × 87.6 = 350 ms</b>, and only if the four groups come back to back without errors and the decoder is
+        already in sync. A real station mixes 0A with 2A (RadioText), 4A (clock) and others; with about 4 0A groups per second the name takes about 1 s. The gr-rds encoder in the handed-out TX sends mostly
+        2A: in our simulation 27 of 40 groups were 2A and 6 were 0A, so the full “TEAM-00” arrived after 26 groups (2.3 s) plus about 2.5 s of initial lock.</li>
+      <li><b>Why differential coding:</b> after biphase coding the RDS signal is BPSK on 57 kHz. The receiver rebuilds the carrier phase from the signal itself (Costas loop in the Constellation Receiver),
+        and a BPSK constellation looks the same rotated by 180°, so the loop can lock upside down and invert every bit. With differential coding a 1 is sent as a change and a 0 as no change, so an inversion of
+        the whole stream does not change the decoded data. Only one bit is lost after each phase slip. (Biphase coding also leaves no energy at the 57 kHz carrier and gives a transition in every bit for timing.)</li>
+    </ul>
+
+    <h3 class="sub-h">7.5 Noise in the baseband</h3>
+    <p>The discriminator output noise density grows as f², so between 57 kHz and 1 kHz it rises by 10 log(57²) = <b>20 log 57 = 35.1 dB</b> (38 kHz: 31.6 dB; 19 kHz: 25.6 dB). The simulation with an unmodulated
+      carrier at 20 dB CNR gives 34.4 dB (Fig. 5, left).</p>
+    <p><b>Consequences.</b> Mono uses only 0–15 kHz, the quietest part. The L−R signal lies at 23–53 kHz, where the integrated noise is (53³−23³)/15³ = 40, or 16.1 dB more than in the mono band, while
+      its signal is the same. The simulated stereo output is always 15.6 dB worse than mono (Fig. 5, right). RDS sits in the noisiest region with only about 2 kHz of deviation (−31 dB re 75 kHz). Being digital,
+      it does not get gradually worse: it works until bit errors break the 26-bit blocks, then stops within a few dB. Mono survives until the FM threshold itself. As the signal falls, <b>stereo is lost first
+      (hiss), RDS next, and mono last</b>. In the simulation stereo SINAD drops below 30 dB at CNR ≈ 15 dB, RDS falls below half the groups at 17 dB and stops at ≤ 12 dB, and mono keeps
+      SINAD ≥ 36 dB down to 8 dB, collapsing only at the 6–8 dB threshold.</p>
+  </section>
+
+  <!-- ================================================================ task 8 -->
+  <section class="task" id="t8">
+    <span class="kicker">Task 8</span>
+    <h2>Design of the stereo and RDS decoder (Table 8)</h2>
+    <p>Rates: 2.4 MS/s → channel filter ↓10 → 240 kHz (detector) → ↓5 → 48 kHz audio. For a Hamming FIR the handout estimate is N ≈ 3.3·f<sub>s</sub>/Δf<sub>tr</sub>; GNU Radio's
+      <span class="mono">firdes</span> uses a smaller estimate, and its actual tap count is given in brackets. Those are the numbers that matter for the Delay block.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Value</th><th>Numerical reason</th></tr></thead><tbody>
+      <tr><td>Max/Min Phase per sample of the pilot PLL at 240 kHz</td><td>Max = 2π·19020/240000 = <b>0.49794 rad/sample</b><br>Min = 2π·18980/240000 = <b>0.49690 rad/sample</b><br>(centre 0.49742; Loop BW 0.001 → B<sub>L</sub> ≈ 1.06·0.001·240 kHz ≈ 254 Hz)</td>
+        <td>The pilot is 19 kHz ± 2 Hz (BS.450), and the RF frequency error does not reach it because it is removed by the FM detector. Only the sample-clock error scales it: our Pluto's −18.7 ppm (Lab 3 report)
+          shifts it by 0.36 Hz. A ±20 Hz window is ample and matches the 18.98–19.02 kHz band-pass. A narrow loop averages the noise of the pilot, and the pilot does not need to follow anything fast.</td></tr>
+      <tr><td>Pilot filter delay with N taps, and the Delay value</td><td>N = <b>579</b> (handout estimate 3.3·240/1 = 792)<br>Delay = (N−1)/2 = <b>289 samples</b> = 1.204 ms<br>Expression: <span class="mono">(len(pilot_taps)-1)//2</span></td>
+        <td>A linear-phase FIR of N taps delays everything by (N−1)/2 samples. The MPX that goes to the L+R and L−R filters must be delayed by the same amount so that the subcarrier and the regenerated carrier are aligned.
+          One sample of error is 360°·38/240 = 57° at 38 kHz, which gives 10.6 dB separation (Fig. 2). Using an expression, not a number, keeps the Delay right if the filter is changed.</td></tr>
+      <tr><td>Cut-off and transition of the L+R and L−R filters</td><td>Cut-off <b>15 kHz</b>, transition <b>2 kHz</b> (stop band from 17 kHz), N ≈ 396 (firdes: <b>289</b>), ↓5 → 48 kHz.<br>Gains: L+R = 1, L−R = <b>−2.1</b> (slider −3…−1)</td>
+        <td>The audio is 30 Hz–15 kHz. The stop band (≥ 53 dB, Hamming) begins below the 19 kHz pilot and below the 24 kHz Nyquist frequency of the 48 kHz output, so nothing aliases. The filter must also remove L−R (23–53 kHz)
+          from the sum branch, and the 38 ± 15 kHz and 76 kHz products from the difference branch. L−R gain magnitude 2: sin² = ½(1 − cos 4ω<sub>p</sub>t). Sign: the complex band-pass keeps
+          ½e<sup>j(ω<sub>p</sub>t−π/2)</sup> of sin ω<sub>p</sub>t, so the PLL locks 90° behind and its square gives −sin 2ω<sub>p</sub>t. A further 5 % compensates the 0.33 dB lost by the subcarrier in the channel filter:
+          the simulated optimum is −2.10.</td></tr>
+      <tr><td>Rates of the RDS branch and samples per bit</td><td>240 kHz → shift 57 kHz, low-pass 7.5 kHz / 5 kHz (firdes 115 taps), ↓10 → <b>24 kHz</b> → Rational Resampler 19/24 → <b>19 kHz</b><br>
+          <b>16 samples per bit</b>, 8 per biphase half-symbol; RRC 151 taps (2375 symbol/s, α = 1), biphase matched filter 143 taps; Symbol Sync sps = 16 → 1187.5 bit/s</td>
+        <td>RDS occupies 57 ± 2.4 kHz. The 7.5 kHz pass band keeps it with margin, and the stop band (12.5 kHz) sits next to the 12 kHz Nyquist frequency of the 24 kHz complex output, so no aliasing
+          falls on the ±2.4 kHz signal. 19 kHz = 16 × 1187.5 = 8 × 2375, so the bit and half-symbol periods are whole numbers of samples. That suits Symbol Sync and the half-bit shift (8 samples) of the biphase matched filter.
+          57 kHz = 3 × 19 kHz = 48 × 1187.5, so the bit rate is locked to the pilot at the transmitter.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- ================================================================ simulation -->
+  <section class="task" id="sim">
+    <span class="kicker">Simulation</span>
+    <h2>GNU Radio + gr-rds simulation of the session flowgraphs</h2>
+    <p><b>How we ran it.</b> One script (<span class="mono">s2_prelab_sim.py</span>, 72 s on our laptop) builds the handed-out transmitter with the same blocks and constants: 380 kHz MPX generator,
+      gr-rds encoder with PS “TEAM-00”, Differential Encoder, biphase map, RRC, pilot ×0.1, RDS ×0.027, Frequency Mod 75 kHz, Rational Resampler 120/19 and a 250 kHz offset. It connects the transmitter to the handed-out receiver
+      without the Pluto: Freq Xlating FIR ↓10, Quadrature Demod, pilot band-pass + PLL Carrier Regeneration, Delay 289, L±R filters, FM Deemphasis 50 µs, and the RDS branch with Symbol Sync, Constellation Receiver,
+      Differential Decoder, RDS Decoder and RDS Parser. White Gaussian noise is added at a given CNR in 256 kHz (Carson for stereo, handout example 1). All numbers are in
+      <a href="prelab2-data.json">prelab2-data.json</a>.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Check (no noise)</th><th>Result</th></tr></thead><tbody>
+      <tr><td>RDS decoded by gr-rds</td><td>PI <b>0xD300</b> (country code D, coverage 3, reference 0), PS <b>“TEAM-00”</b>, PTY 14 (“Serious Classical”), AF 89.8 MHz, RadioText “SDR LAB”</td></tr>
+      <tr><td>Groups received</td><td>200 in 20 s (nominal 228): about 2.5 s to lock (filters, AGC, Symbol Sync, Costas loop, block sync), then no lost groups</td></tr>
+      <tr><td>Stereo with L = 0.9·cos 1 kHz, R = 0</td><td>separation <b>48.7 dB</b>, L SINAD 49.4 dB; L output is 2.0 × the mono (L+R) output, as expected for R = 0</td></tr>
+      <tr><td>Peak deviation of the TX defaults</td><td>58.1 kHz (MPX peak 0.775), so the transmitter does not over-deviate</td></tr>
+    </tbody></table></div>
+    <figure class="fig"><img src="img/s2_fig4_rds.png" alt="RDS constellation and matched filter output"><figcaption><b>Fig. 4.</b> Left: output of the Constellation Receiver, two clean BPSK points. Right:
+      output of the biphase matched filter at 19 kHz. Symbol Sync takes one sample per bit, i.e. every 16 samples.</figcaption></figure>
+    <figure class="fig"><img src="img/s2_fig5_noise_cnr.png" alt="Noise density and mono/stereo/RDS against CNR"><figcaption><b>Fig. 5.</b> Left: PSD of the discriminator output for an unmodulated carrier at
+      20 dB CNR, rising as f² up to the ±100 kHz channel filter (57 kHz vs 1 kHz: 34.4 dB). Right: SINAD of the 1 kHz test tone in mono and stereo (50 µs de-emphasis) and the share of RDS groups received (20 s per point),
+      against CNR in 256 kHz.</figcaption></figure>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th class="num">CNR (dB)</th><th class="num">40</th><th class="num">30</th><th class="num">20</th><th class="num">18</th><th class="num">17</th><th class="num">16</th><th class="num">15</th><th class="num">12</th><th class="num">10</th><th class="num">8</th><th class="num">6</th><th class="num">4</th></tr></thead><tbody>
+      <tr><td>Mono SINAD (dB)</td><td class="num">70.1</td><td class="num">60.6</td><td class="num">50.7</td><td class="num">48.7</td><td class="num">47.7</td><td class="num">46.7</td><td class="num">45.6</td><td class="num">42.6</td><td class="num">40.5</td><td class="num">36.6</td><td class="num">27.9</td><td class="num">19.3</td></tr>
+      <tr><td>Stereo L SINAD (dB)</td><td class="num">48.4</td><td class="num">43.9</td><td class="num">35.1</td><td class="num">33.1</td><td class="num">32.2</td><td class="num">31.2</td><td class="num">30.2</td><td class="num">27.1</td><td class="num">25.1</td><td class="num">22.9</td><td class="num">19.8</td><td class="num">15.3</td></tr>
+      <tr><td>RDS groups received</td><td class="num">100 %</td><td class="num">99 %</td><td class="num">97 %</td><td class="num">75 %</td><td class="num">59 %</td><td class="num">18 %</td><td class="num">9 %</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+    </tbody></table></div>
+    <p>Above about 10 dB, mono improves 1 dB per dB of CNR, as eq. (6) predicts. Stereo stays 15.6 dB below it at every CNR. RDS goes from complete to nothing between 20 and 12 dB. The mono threshold
+      knee is at 6–8 dB. In the lab, with the transmitter at a known attenuation, RDS is the most sensitive indicator that the received level is too low.</p>
+    <p class="small dim">Limits: an ideal channel (no multipath, no adjacent station, no ADC clipping) and a synthetic 1 kHz tone rather than programme material. On air, multipath also harms stereo and RDS more than mono.
+      The flowgraphs themselves have not yet been run on the Pluto.</p>
+  </section>
+
+  <!-- ================================================================ task 9 -->
+  <section class="task" id="t9">
+    <span class="kicker">Task 9</span>
+    <h2>Prediction table for session 2</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Quantity</th><th>Prediction</th><th>Measured</th></tr></thead><tbody>
+      <tr><td>1</td><td>Frequency of the pilot, centre of L−R and centre of RDS in the baseband spectrum (kHz)</td><td><b>19 / 38 / 57 kHz</b> (L−R occupies 23–53 kHz with no line at 38; RDS 54.6–59.4 kHz)</td><td></td></tr>
+      <tr><td>2</td><td>Pilot level relative to the maximum deviation (dB)</td><td><b>−20 dB</b> (0.1 × 75 kHz = 7.5 kHz; the standard 8–10 % gives −21.9 … −20 dB; simulated TX −20.1 dB). For broadcast stations about −20 to −23 dB: we measured −22.7 dB at 90.0 MHz in session 1</td><td></td></tr>
+      <tr><td>3</td><td>De-emphasis attenuation at 10 kHz for the local time constant (dB)</td><td>τ = 50 µs: <b>10.4 dB</b> (RC); 11.5 dB with GNU Radio's FM Deemphasis at 48 kHz</td><td></td></tr>
+      <tr><td>4</td><td>RDS group rate (groups/s) and time to receive the full station name (s)</td><td><b>11.4 groups/s</b> (87.6 ms per group); name ≥ <b>0.35 s</b> in theory, about 1 s for a typical station. For our own TX (gr-rds encoder, mostly 2A groups): about 2.3 s after lock, about 5 s from start</td><td></td></tr>
+      <tr><td>5</td><td>Difference of the baseband noise density at 57 kHz and 1 kHz (dB)</td><td><b>35.1 dB</b> (20 log 57; simulated 34.4 dB)</td><td></td></tr>
+      <tr><td>6</td><td>Order in which mono, stereo and RDS are lost as the signal falls</td><td><b>stereo → RDS → mono</b>. Simulated: stereo &lt; 30 dB SINAD below CNR 15 dB (always 15.6 dB under mono); RDS &lt; 50 % of groups below 17 dB, none at ≤ 12 dB; mono until the threshold at 6–8 dB</td><td></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- ================================================================ task 10 -->
+  <section class="task" id="t10">
+    <span class="kicker">Task 10</span>
+    <h2>Three likely mistakes in session 2 and how to prevent them</h2>
+    <ol class="bul">
+      <li><b>Wrong timing or sign in the stereo decoder, so no stereo or swapped channels.</b> A Delay typed as a number that no longer matches the pilot filter, or a changed pilot filter, costs 10.6 dB per sample
+        and swaps L and R at 3 samples. A positive L−R gain swaps the channels too, and too little gain (−2.0) leaves 33.7 dB separation. <i>Prevention:</i> keep
+        <span class="mono">Delay = (len(pilot_taps)-1)//2</span> as an expression. Test the decoder with our own TX before going on air: send L = 1 kHz with a<sub>R</sub> = 0, check that the tone is in the left headphone
+        and that R is ≥ 40 dB lower in the “Left / right audio” display, then trim the L−R gain slider (start at −2.1) for the deepest R.</li>
+      <li><b>RDS does not decode (empty RDS Panel).</b> Causes: gr-rds missing on the PC, a weak station (RDS needs CNR ≳ 18 dB, Fig. 5), the receiver overloaded by a too-high RF gain, the channel not centred,
+        or giving up before the loops have locked (about 2.5 s plus 4+ groups). <i>Prevention:</i> check before the session that RDS Decoder is found with Ctrl+F. Choose the strongest station from the Lab 1 list.
+        Use the RF gain that gives a clean channel without clipping (watch the channel power reading), and centre the station with f_fine. The 250 kHz LO offset keeps the DC spike out of the channel.
+        Wait ≥ 5 s and check the constellation for two separate clusters. The RDS counter's group error rate shows how good the reception is.</li>
+      <li><b>Transmission safety and level (own stereo/RDS transmitter at 434 MHz).</b> An antenna on the TX port, a missing 30 dB pad, or a low attenuation can exceed the −10 dBm limit or radiate. At the other extreme the
+        handed-out default of 70 dB gives 7 − 6 (tx_amp 0.5) − 70 − 30 − 0.5 ≈ <b>−100 dBm</b>. The receiver noise in 256 kHz is −120 dBm + NF: 2.4 dB at full gain, ≥ 9 dB at gains ≤ 30 dB (Lab 2). That makes the CNR only about 18 dB at best and ≤ 11 dB at the default gain,
+        so RDS and clean stereo would be lost (prediction 6), and a working flowgraph would look broken. <i>Prevention:</i>
+        cable + 30 dB pad only, never an antenna on TX. Connect the cables before starting and stop the flowgraph before changing them. Use only the frequency from the instructor's list, after checking it is free.
+        Compute the level before connecting, then lower the attenuation in steps from 70 dB to about 40–45 dB (−70 … −75 dBm at the receiver: 30–45 dB of CNR, still 60 dB under the limit and well below the ADC full scale of ≈ −48 dBm at 40 dB gain).</li>
+    </ol>
+  </section>
+
+  <section class="task no-print" id="files">
+    <span class="kicker">Files</span>
+    <h2>Scripts, flowgraphs and raw results</h2>
+    <ul class="bul small">
+      <li>In the <a href="../#lab-03">Lab 3 files</a> on the SDR Lab page: <span class="mono">s2_prelab_sim.py</span> (all simulations and figures of this page), <span class="mono">s2_sim_results.json</span>,
+        and the session flowgraphs <span class="mono">lab02_stereo_rds_tx.grc</span> and <span class="mono">lab02_stereo_rds_rx.grc</span>.</li>
+      <li>All numbers of this page: <a href="prelab2-data.json">prelab2-data.json</a> · PDF version: <a href="prelab2.pdf">prelab2.pdf</a></li>
+      <li><b>AI tools:</b> Claude (Anthropic) was used to write the simulation code, produce the figures and draft this page.</li>
+    </ul>
+  </section>
+
+  <section class="task" id="refs">
+    <span class="kicker">References</span>
+    <ol class="bul small">
+      <li>M. Lichtman, <i>PySDR: A Guide to SDR and DSP using Python</i>, chapter “End-to-End Example” (FM reception and RDS decoding), https://pysdr.org</li>
+      <li>ITU-R Recommendations BS.450 (transmission standards for FM sound broadcasting at VHF) and BS.643 (Radio Data System).</li>
+      <li>J. G. Proakis and M. Salehi, <i>Communication Systems Engineering</i>, 2nd ed., Prentice Hall, 2002 (angle modulation, noise, pre-/de-emphasis).</li>
+      <li>B. Bloessl, gr-rds: FM RDS/TMC transceiver for GNU Radio, https://github.com/bastibl/gr-rds</li>
+      <li>GNU Radio project, GNU Radio Wiki: block documentation, https://wiki.gnuradio.org</li>
+    </ol>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span data-year></span> Team SDR — Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+    <a href="../">← Back to SDR Lab</a>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/sdr-scope.js"></script>
+</body>
+</html>
