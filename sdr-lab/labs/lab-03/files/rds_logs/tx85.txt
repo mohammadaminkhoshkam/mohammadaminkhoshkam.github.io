@@ -1,0 +1,23 @@
+
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   1 groups in 5 s (nominal 57) -> group error rate  98.2 %
+[RDS]   2 groups in 5 s (nominal 57) -> group error rate  96.5 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   3 groups in 5 s (nominal 57) -> group error rate  94.7 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %

@@ -1,0 +1,16 @@
+
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   0 groups in 5 s (nominal 57) -> group error rate 100.0 %
+[RDS]   9 groups in 5 s (nominal 57) -> group error rate  84.2 %
+[RDS]  43 groups in 5 s (nominal 57) -> group error rate  24.7 %
+[RDS]  51 groups in 5 s (nominal 57) -> group error rate  10.7 %
+[RDS]  51 groups in 5 s (nominal 57) -> group error rate  10.7 %
+[RDS]  50 groups in 5 s (nominal 57) -> group error rate  12.4 %
+[RDS]  53 groups in 5 s (nominal 57) -> group error rate   7.2 %
+[RDS]  54 groups in 5 s (nominal 57) -> group error rate   5.4 %
+[RDS]  46 groups in 5 s (nominal 57) -> group error rate  19.4 %
+[RDS]  52 groups in 5 s (nominal 57) -> group error rate   8.9 %
+[RDS]  51 groups in 5 s (nominal 57) -> group error rate  10.7 %
+[RDS]  54 groups in 5 s (nominal 57) -> group error rate   5.4 %
+[RDS]  48 groups in 5 s (nominal 57) -> group error rate  15.9 %
+[RDS]  46 groups in 5 s (nominal 57) -> group error rate  19.4 %

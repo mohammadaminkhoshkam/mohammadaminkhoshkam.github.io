@@ -102,9 +102,21 @@
         {
           "k": "−20 dB BW (β = 5 / 1.67)",
           "v": "14 / 18 kHz"
+        },
+        {
+          "k": "Stereo separation (lr_gain −2.1)",
+          "v": "49.4 dB"
+        },
+        {
+          "k": "RDS decoded",
+          "v": "PI D302 · TEAM-02"
+        },
+        {
+          "k": "RDS 50 % group error",
+          "v": "CNR 15.6 dB"
         }
       ],
-      "summary": "FM session 1 (handout: Experiment 2): a broadcast station received with a quadrature discriminator and a PLL detector, a sweep of the PLL loop bandwidth, a weak-signal comparison, the receiver reference error, and our own NBFM signal over a cabled link. Every figure is computed from our raw I/Q recordings with a Python copy of both GNU Radio detectors; the page also plays the demodulated audio.",
+      "summary": "FM session 1 (handout: Experiment 2): a broadcast station received with a quadrature discriminator and a PLL detector, a sweep of the PLL loop bandwidth, a weak-signal comparison, the receiver reference error, and our own NBFM signal over a cabled link. Every figure is computed from our raw I/Q recordings with a Python copy of both GNU Radio detectors; the page also plays the demodulated audio. Session 2: MPX baseband of two stations, stereo reconstruction with separation against lr_gain and Delay error, pilot removal, RDS decoding of our own cable transmitter and RDS group error against CNR, all replayed offline from our raw files with a Python copy of the decoder.",
       "tasks": [
         "Broadcast reception at 90.0 MHz: CNR 8.0 dB in the 180 kHz channel, pilot −22.7 dB re full deviation",
         "PLL loop bandwidth 0.5 → 0.02: pilot attenuation −1.3 … −47.3 dB, within 4 dB of the linear loop model; narrowest clean loop 0.15",
@@ -112,7 +124,8 @@
         "Receiver reference error −18.7 ± 2.5 ppm from the spectrum centroid, 0.9 σ from Lab 1",
         "Cable link at 434 MHz: carrier nulls at the Bessel zeros (< 0.01 %), line levels within 0.05 dB of |J_n(β)|², bandwidth vs Carson",
         "Pre-lab: theory, design table and GNU Radio simulations",
-        "Pre-lab, session 2 (stereo & RDS): MPX lines, separation vs carrier phase and Delay error (1 sample = 57° → 10.6 dB), de-emphasis, RDS structure, decoder design; the handed-out TX/RX flowgraphs simulated with gr-rds (PI 0xD300, PS 'TEAM-00'); stereo → RDS → mono loss order against CNR"
+        "Pre-lab, session 2 (stereo & RDS): MPX lines, separation vs carrier phase and Delay error (1 sample = 57° → 10.6 dB), de-emphasis, RDS structure, decoder design; the handed-out TX/RX flowgraphs simulated with gr-rds (PI 0xD300, PS 'TEAM-00'); stereo → RDS → mono loss order against CNR",
+        "Session 2 (stereo & RDS): pilots 19000.66 / 19001.01 Hz from the raw files; separation 49.4 dB at lr_gain −2.1, optimum g₀ = −2.08; one sample of Delay error → 10.95 dB (theory 10.6), three swap L and R; no pilot → L = R = (L+R)/2 (−5.9 dB); RDS PI D302 / PS TEAM-02, 50 % group error at CNR 15.6 ± 1.5 dB"
       ],
       "pages": [
         {
@@ -122,6 +135,10 @@
         {
           "href": "lab-03/prelab2.html",
           "label": "Pre-lab report — session 2 (stereo & RDS)"
+        },
+        {
+          "href": "lab-03/report2.html",
+          "label": "Lab report — session 2 (stereo & RDS)"
         }
       ]
     }

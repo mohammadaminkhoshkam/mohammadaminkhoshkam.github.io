@@ -1,0 +1,494 @@
+{
+ "lab": {
+  "t5": {
+   "sum_edge_khz": 11,
+   "sum_db": -78.26,
+   "pilot_khz": 19,
+   "pilot_db": -38.34,
+   "lr": "not observed",
+   "lr_db": -65.3,
+   "rds_khz": 57,
+   "rds_width_khz": 4.5,
+   "rds_db": -67,
+   "n17_db": -73.88,
+   "n65_db": -63.56
+  },
+  "t6": {
+   "lr_gain -2.1, correct delay": [
+    -17.57,
+    -67.01,
+    49.44
+   ],
+   "tone in right only (2.5 kHz)": [
+    -66.83,
+    -17.77,
+    -49.06
+   ],
+   "lr_gain -2.0": [
+    -17.32,
+    -51.26,
+    33.94
+   ],
+   "best lr_gain = -2.1": [
+    -17.42,
+    -66.61,
+    49.19
+   ],
+   "delay +1 sample": [
+    -19.88,
+    -30.83,
+    10.95
+   ],
+   "delay +2 samples": [
+    -28.11,
+    -21.05,
+    -7.06
+   ],
+   "delay +3 samples": [
+    -67.61,
+    -17.77,
+    -49.84
+   ],
+   "pilot_gain 0": [
+    -23.44,
+    -23.66,
+    0.22
+   ]
+  },
+  "lr_extra": {
+   "-1.9": [
+    -17.9,
+    -45.41
+   ],
+   "-2.4": [
+    -17.4,
+    -40.0
+   ]
+  },
+  "t7": {
+   "70": [
+    -49.38,
+    58,
+    "TEAM-02",
+    "stereo ok"
+   ],
+   "75": [
+    -54.36,
+    56,
+    "TEAM-02",
+    "stereo ok"
+   ],
+   "80": [
+    -59.23,
+    43,
+    "TEAM-02",
+    "stereo ok"
+   ],
+   "85": [
+    -62.63,
+    0,
+    "failed",
+    "mono ok, stereo noisier"
+   ]
+  },
+  "t7_screens": {
+   "70": -49.39,
+   "75": -54.37,
+   "80": -59.26,
+   "85": -64.06
+  },
+  "P_off_table": -117.74,
+  "s1_P_off_434_g207": -88.9,
+  "s1_chan_bw": 16000.0,
+  "rds_gain": 0.027,
+  "ps": "TEAM-02",
+  "pi": "D302",
+  "prelab_rds": {
+   "22": 1.0,
+   "20": 0.975,
+   "19": 0.95,
+   "18": 0.75,
+   "17": 0.59,
+   "16": 0.175,
+   "15": 0.08,
+   "12": 0.0
+  },
+  "prelab_sep_lr21": 48.7,
+  "prelab_sep_d1": 10.6
+ },
+ "files": [
+  {
+   "file": "Team-00_lab02_1000000000_240000_27.4_20261129T025545_only left.cf32",
+   "fc_MHz": 1000.0,
+   "gain": 27.4,
+   "stamp": "20261129T025545",
+   "tag": "only left",
+   "dur_s": 12.4
+  },
+  {
+   "file": "Team-00_lab02_434000000_240000_27.1_20261129T032000.cf32",
+   "fc_MHz": 434.0,
+   "gain": 27.1,
+   "stamp": "20261129T032000",
+   "tag": "",
+   "dur_s": 0.08
+  },
+  {
+   "file": "Team-00_lab02_434000000_240000_27.1_20261129T032001.cf32",
+   "fc_MHz": 434.0,
+   "gain": 27.1,
+   "stamp": "20261129T032001",
+   "tag": "",
+   "dur_s": 4.67
+  },
+  {
+   "file": "Team-00_lab02_434000000_240000_27.1_20261129T032443_only left.cf32",
+   "fc_MHz": 434.0,
+   "gain": 27.1,
+   "stamp": "20261129T032443",
+   "tag": "only left",
+   "dur_s": 4.36
+  },
+  {
+   "file": "Team-00_lab02_434000000_240000_34.2_20261129T034057.cf32",
+   "fc_MHz": 434.0,
+   "gain": 34.2,
+   "stamp": "20261129T034057",
+   "tag": "",
+   "dur_s": 5.28
+  },
+  {
+   "file": "Team-00_lab02_88000000_240000_49.2_20261129T025926.cf32",
+   "fc_MHz": 88.0,
+   "gain": 49.2,
+   "stamp": "20261129T025926",
+   "tag": "",
+   "dur_s": 30.0
+  },
+  {
+   "file": "Team-00_lab02_90000000_240000_49.4_20261129T025147.cf32",
+   "fc_MHz": 90.0,
+   "gain": 49.4,
+   "stamp": "20261129T025147",
+   "tag": "",
+   "dur_s": 6.49
+  }
+ ],
+ "cnr_estimator_calibration": [
+  [
+   40,
+   40.21
+  ],
+  [
+   30,
+   30.21
+  ],
+  [
+   25,
+   25.21
+  ],
+  [
+   20,
+   20.19
+  ]
+ ],
+ "cnr_estimator_bias_db": 0.21,
+ "stations": {
+  "s90": {
+   "file": "Team-00_lab02_90000000_240000_49.4_20261129T025147.cf32",
+   "gain": 49.4,
+   "dur_s": 6.29,
+   "P_ch_dBFS": -53.59,
+   "pilot_hz": 19000.66,
+   "pilot_res_hz": 0.159,
+   "pilot_db_re_full_dev": -22.79,
+   "pilot_dev_khz": 5.44,
+   "noise17_db": -75.88,
+   "noise65_db": -67.68,
+   "noise_rise_db": 8.2,
+   "f2_rise_db": 11.5,
+   "lr_band_excess_db": -1.64,
+   "rds_center_khz": 57.25,
+   "rds_width_khz": 2.59,
+   "rds_peak_over_floor_db": 5.7,
+   "sum_edge_khz": 17.49,
+   "cnr200_db": 11.2,
+   "noise_slope_db_per_decade": 14.0,
+   "noise_slope_16_52k": 13.7
+  },
+  "s88": {
+   "file": "Team-00_lab02_88000000_240000_49.2_20261129T025926.cf32",
+   "gain": 49.2,
+   "dur_s": 29.8,
+   "P_ch_dBFS": -39.78,
+   "pilot_hz": 19001.008,
+   "pilot_res_hz": 0.034,
+   "pilot_db_re_full_dev": -23.3,
+   "pilot_dev_khz": 5.13,
+   "noise17_db": -79.1,
+   "noise65_db": -69.87,
+   "noise_rise_db": 9.23,
+   "f2_rise_db": 11.5,
+   "lr_band_excess_db": -1.5,
+   "rds_center_khz": 57.29,
+   "rds_width_khz": 2.67,
+   "rds_peak_over_floor_db": 7.0,
+   "sum_edge_khz": 17.49,
+   "cnr200_db": 14.5
+  }
+ },
+ "pilot_expected_from_ppm_hz": 19000.355,
+ "cable": {
+  "left_file": "Team-00_lab02_434000000_240000_27.1_20261129T032443_only left.cf32",
+  "pll_end_freq_hz": 18999.89,
+  "tone_L_db": -2.27,
+  "tone_R_db": -51.6,
+  "sep_default": 49.33,
+  "sep_vs_lr_gain": {
+   "-2.6": 19.19,
+   "-2.575": 19.58,
+   "-2.55": 19.99,
+   "-2.525": 20.42,
+   "-2.5": 20.88,
+   "-2.475": 21.37,
+   "-2.45": 21.9,
+   "-2.425": 22.47,
+   "-2.4": 23.09,
+   "-2.375": 23.76,
+   "-2.35": 24.5,
+   "-2.325": 25.31,
+   "-2.3": 26.22,
+   "-2.275": 27.25,
+   "-2.25": 28.43,
+   "-2.225": 29.81,
+   "-2.2": 31.48,
+   "-2.175": 33.57,
+   "-2.15": 36.37,
+   "-2.125": 40.6,
+   "-2.1": 49.33,
+   "-2.075": 51.79,
+   "-2.05": 41.28,
+   "-2.025": 36.61,
+   "-2.0": 33.57,
+   "-1.975": 31.29,
+   "-1.95": 29.47,
+   "-1.925": 27.94,
+   "-1.9": 26.63,
+   "-1.875": 25.48,
+   "-1.85": 24.45,
+   "-1.825": 23.52,
+   "-1.8": 22.67,
+   "-1.775": 21.89,
+   "-1.75": 21.16,
+   "-1.725": 20.48,
+   "-1.7": 19.84,
+   "-1.675": 19.23,
+   "-1.65": 18.66,
+   "-1.625": 18.12,
+   "-1.6": 17.6
+  },
+  "best_lr_gain_offline": -2.075,
+  "best_sep_offline": 51.79,
+  "sep_vs_delay_err": {
+   "-3": -52.91,
+   "-2": -7.69,
+   "-1": 10.56,
+   "0": 49.33,
+   "1": 10.84,
+   "2": -7.43,
+   "3": -49.58
+  },
+  "sep_default_repeat": 49.27,
+  "cnr200_db": 33.6,
+  "P_ch_dBFS": -42.85,
+  "live_sep_vs_lr_gain": {
+   "-2.1": 49.44,
+   "-2.0": 33.94,
+   "-1.9": 27.51,
+   "-2.4": 22.6
+  },
+  "g0_fit_live": -2.079,
+  "g0_each_live": {
+   "-2.1": [
+    -2.1142,
+    -2.0859
+   ],
+   "-2.0": [
+    -2.082,
+    -1.9212
+   ],
+   "-1.9": [
+    -2.0671,
+    -1.7464
+   ],
+   "-2.4": [
+    -2.7843,
+    -2.0687
+   ]
+  },
+  "g0_fit_offline": -2.0857,
+  "deg_per_sample": 57.0,
+  "sep_delay_theory": {
+   "0": 45.98,
+   "1": 10.75,
+   "2": -7.58,
+   "3": -58.64
+  },
+  "sep_delay_theory_k1": {
+   "1": 10.61,
+   "2": -7.5,
+   "3": -44.16
+  },
+  "pilot_off_file": "Team-00_lab02_434000000_240000_34.2_20261129T034057.cf32",
+  "pilot_off_pilot_db": -82.3,
+  "pilot_on_pilot_db": -20.1,
+  "pilot_off_tone_L": -8.64,
+  "pilot_off_tone_R": -8.0,
+  "pilot_off_sep": -0.64,
+  "pilot_off_pll_end_freq_hz": 19016.76,
+  "pilot_off_drop_vs_stereo_L_db": -6.37,
+  "pilot_off_cnr200_db": 41.5,
+  "pilot_off_P_ch_dBFS": -34.34,
+  "pilot_off_pll_freq_range_hz": [
+   -53.72,
+   58.08
+  ],
+  "noise_slope_16_52k": 18.3,
+  "pilot_on_pll_freq_mean_hz": 0.0,
+  "pilot_on_pll_freq_std_hz": 0.097,
+  "pilot_off_loop_freq_range_hz": [
+   -20.0,
+   20.0
+  ],
+  "pilot_off_loop_freq_std_hz": 10.21,
+  "pilot_off_delta_power_db": -14.57
+ },
+ "noise_floor_dBFS_200k": {
+  "g27": -76.45,
+  "g34": -75.84,
+  "s1_g20_7": -77.93,
+  "mean": -76.74,
+  "spread": 2.09
+ },
+ "stereo_penalty": {
+  "no_deemph_db": 16.59,
+  "deemph50_db": 21.17,
+  "station90_delta_noise_db": -25.81,
+  "station90_sigma_noise_est_db": -40.13,
+  "station90_penalty_db": 14.48
+ },
+ "rds": [
+  {
+   "tx_atten": 70,
+   "P_on_table": -49.38,
+   "P_on_screen": -49.39,
+   "cnr200": 27.35,
+   "cnr_from_table": 27.35,
+   "cnr_from_screen": 27.34,
+   "groups_table": 58,
+   "groups_log_steady": 57.12,
+   "groups_log_sem": 0.08,
+   "n_lines": 19,
+   "n_steady": 17,
+   "first_lines": [
+    0,
+    36,
+    57,
+    57,
+    57
+   ],
+   "ger_table": 0,
+   "ger_log": 0,
+   "name": "TEAM-02",
+   "audio": "stereo ok"
+  },
+  {
+   "tx_atten": 75,
+   "P_on_table": -54.36,
+   "P_on_screen": -54.37,
+   "cnr200": 22.35,
+   "cnr_from_table": 22.35,
+   "cnr_from_screen": 22.34,
+   "groups_table": 56,
+   "groups_log_steady": 56.57,
+   "groups_log_sem": 0.51,
+   "n_lines": 18,
+   "n_steady": 14,
+   "first_lines": [
+    0,
+    4,
+    7,
+    14,
+    50
+   ],
+   "ger_table": 1.8,
+   "ger_log": 0.8,
+   "name": "TEAM-02",
+   "audio": "stereo ok"
+  },
+  {
+   "tx_atten": 80,
+   "P_on_table": -59.23,
+   "P_on_screen": -59.26,
+   "cnr200": 17.42,
+   "cnr_from_table": 17.43,
+   "cnr_from_screen": 17.4,
+   "groups_table": 43,
+   "groups_log_steady": 49.92,
+   "groups_log_sem": 1.0,
+   "n_lines": 15,
+   "n_steady": 12,
+   "first_lines": [
+    0,
+    0,
+    9,
+    43,
+    51
+   ],
+   "ger_table": 24.6,
+   "ger_log": 12.4,
+   "name": "TEAM-02",
+   "audio": "stereo ok"
+  },
+  {
+   "tx_atten": 85,
+   "P_on_table": -62.63,
+   "P_on_screen": -64.06,
+   "cnr200": 13.19,
+   "cnr_from_table": 13.94,
+   "cnr_from_screen": 12.44,
+   "groups_table": 0,
+   "groups_log_steady": 0.3,
+   "groups_log_sem": 0.18,
+   "n_lines": 22,
+   "n_steady": 20,
+   "first_lines": [
+    0,
+    0,
+    0,
+    1,
+    2
+   ],
+   "ger_table": 100.0,
+   "ger_log": 99.5,
+   "name": "failed",
+   "audio": "mono ok, stereo noisier"
+  }
+ ],
+ "rds_level_check": {
+  "70": -49.38,
+  "75": -54.38,
+  "80": -59.38,
+  "85": -64.38
+ },
+ "rds_cnr50_200k": 15.59,
+ "rds_cnr50_256k": 14.52,
+ "prelab_cnr50_256k": 16.78,
+ "prelab_cnr50_200k": 17.85,
+ "rds_cnr50_unc": 1.5,
+ "q8": {
+  "signal_ratio_db": 27.8,
+  "noise_ratio_db": 11.4,
+  "snr_gap_db": 39.2
+ }
+}
