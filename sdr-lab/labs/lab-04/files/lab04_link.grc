@@ -1,0 +1,1274 @@
+options:
+  parameters:
+    author: SDR Lab
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: lab05_link
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: SDR Lab 05 - RRC link over a cabled loop-back
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2440, 576.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: alpha
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Roll-off factor alpha
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.05'
+    step: '0.05'
+    stop: '1.0'
+    value: '0.35'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2632, 88.0]
+    rotation: 0
+    state: enabled
+- name: f_tx
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Carrier frequency (Hz)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: 325e6
+    step: 1e6
+    stop: 3800e6
+    value: 434.0e6
+    widget: counter
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2552, 1000.0]
+    rotation: 0
+    state: enabled
+- name: phase
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Receiver phase rotation (deg)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-180'
+    step: '1'
+    stop: '180'
+    value: '0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1880, 760.0]
+    rotation: 0
+    state: enabled
+- name: rec
+  id: variable_qtgui_check_box
+  parameters:
+    comment: ''
+    'false': 'False'
+    gui_hint: ''
+    label: Record I/Q
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1952, 972.0]
+    rotation: 0
+    state: enabled
+- name: rx_filt
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Receive filter
+    label0: Matched RRC
+    label1: None (bypass)
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '0'
+    option1: '1'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QVBoxLayout
+    type: int
+    value: '0'
+    widget: combo_box
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2640, 316.0]
+    rotation: 0
+    state: enabled
+- name: rx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: RX gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '71'
+    value: '30'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2144, 920.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: 1e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2344, 848.0]
+    rotation: 0
+    state: enabled
+- name: span
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Filter length (symbols)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '1'
+    step: '1'
+    stop: '31'
+    value: '11'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2496, 792.0]
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2160, 792.0]
+    rotation: 0
+    state: enabled
+- name: team
+  id: variable
+  parameters:
+    comment: ''
+    value: '"Team-00"'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [816, 24.0]
+    rotation: 0
+    state: enabled
+- name: tx_amp
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: TX digital amplitude
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '0.01'
+    stop: '0.8'
+    value: '0.5'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2704, 576.0]
+    rotation: 0
+    state: enabled
+- name: tx_atten
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: TX attenuation (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '40'
+    step: '1'
+    stop: '89'
+    value: '50'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2744, 800.0]
+    rotation: 0
+    state: enabled
+- name: bits
+  id: analog_random_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    max: '2'
+    maxoutbuf: '0'
+    min: '0'
+    minoutbuf: '0'
+    num_samps: '100000'
+    repeat: 'True'
+    type: byte
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [0, 304.0]
+    rotation: 0
+    state: enabled
+- name: const
+  id: qtgui_const_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'True'
+    gui_hint: ''
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    marker1: '0'
+    marker10: '0'
+    marker2: '0'
+    marker3: '0'
+    marker4: '0'
+    marker5: '0'
+    marker6: '0'
+    marker7: '0'
+    marker8: '0'
+    marker9: '0'
+    name: '"Received samples (rotate until they lie on the real axis)"'
+    nconnections: '1'
+    size: '2000'
+    style1: '0'
+    style10: '0'
+    style2: '0'
+    style3: '0'
+    style4: '0'
+    style5: '0'
+    style6: '0'
+    style7: '0'
+    style8: '0'
+    style9: '0'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    xmax: '2'
+    xmin: '-2'
+    ymax: '2'
+    ymin: '-2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1040, 1716.0]
+    rotation: 0
+    state: enabled
+- name: eye_meter
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"\nSDR Lab eye meter -- source code for a GNU Radio Companion\
+      \ \"Python Block\".\n\nInput : real two-level signal (e.g. BPSK after the receive\
+      \ filter), `sps` samples per symbol.\nOutput: one value per block of `nsym`\
+      \ symbols on each of three float outputs\n          0: vertical eye opening\
+      \ at the best sampling phase (1 = fully open, 0 = closed)\n          1: eye\
+      \ width as a fraction of the symbol period (resolution 1/sps)\n          2:\
+      \ index of the best sampling phase (0 ... sps-1)\nThe opening is (lowest \"\
+      high\" sample - highest \"low\" sample) / (2 * mean level).\n\"\"\"\nimport\
+      \ numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.decim_block):\n   \
+      \ def __init__(self, sps=10, nsym=500):\n        gr.decim_block.__init__(self,\
+      \ name='SDR Lab Eye Meter',\n                                in_sig=[np.float32],\n\
+      \                                out_sig=[np.float32, np.float32, np.float32],\n\
+      \                                decim=int(sps) * int(nsym))\n        self.sps\
+      \ = int(sps)\n        self.nsym = int(nsym)\n\n    def work(self, input_items,\
+      \ output_items):\n        n = len(output_items[0])\n        size = self.sps\
+      \ * self.nsym\n        for i in range(n):\n            a = input_items[0][i\
+      \ * size:(i + 1) * size].reshape(self.nsym, self.sps)\n            level = np.mean(np.abs(a),\
+      \ axis=0).max() + 1e-12      # mean level at the best phase\n            high\
+      \ = np.where(a > 0, a, np.inf).min(axis=0)         # lowest sample of the upper\
+      \ rail\n            low = np.where(a < 0, a, -np.inf).max(axis=0)         #\
+      \ highest sample of the lower rail\n            opening = (high - low) / (2\
+      \ * level)\n            opening = np.where(np.isfinite(opening), opening, 0.0).clip(min=0.0)\n\
+      \            best = int(np.argmax(opening))\n            output_items[0][i]\
+      \ = opening[best]\n            output_items[1][i] = np.count_nonzero(opening\
+      \ > 0.05) / self.sps\n            output_items[2][i] = best\n        return\
+      \ n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nsym: '500'
+    sps: sps
+  states:
+    _io_cache: ('SDR Lab Eye Meter', 'blk', [('sps', '10'), ('nsym', '500')], [('0',
+      'float', 1)], [('0', 'float', 1), ('1', 'float', 1), ('2', 'float', 1)], '',
+      ['nsym', 'sps'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1696, 1532.0]
+    rotation: 0
+    state: enabled
+- name: eye_num
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("black", "black")
+    color10: ("black", "black")
+    color2: ("black", "black")
+    color3: ("black", "black")
+    color4: ("black", "black")
+    color5: ("black", "black")
+    color6: ("black", "black")
+    color7: ("black", "black")
+    color8: ("black", "black")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_NONE
+    gui_hint: ''
+    label1: '"Eye opening (0..1)"'
+    label10: ''
+    label2: '"Eye width (fraction of T)"'
+    label3: '"Best sampling phase"'
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    max: '10'
+    min: '0'
+    name: '"Eye meter"'
+    nconnections: '3'
+    type: float
+    unit1: ''
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1968, 1508.0]
+    rotation: 0
+    state: enabled
+- name: eye_rx
+  id: qtgui_eye_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: blue
+    color2: blue
+    color3: blue
+    color4: blue
+    color5: blue
+    color6: blue
+    color7: blue
+    color8: blue
+    color9: blue
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    nconnections: '1'
+    samp_per_symbol: sps
+    size: sps*200
+    srate: samp_rate
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '-1'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1328, 1568.0]
+    rotation: 0
+    state: enabled
+- name: import_0
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: import math
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1048, 4.0]
+    rotation: 0
+    state: enabled
+- name: import_1
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: import cmath
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1240, 4.0]
+    rotation: 0
+    state: enabled
+- name: mean_db
+  id: blocks_nlog10_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '-50'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '10'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1904, 196.0]
+    rotation: 0
+    state: enabled
+- name: papr_block
+  id: blocks_stream_to_vector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: '100000'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 224.0]
+    rotation: 0
+    state: enabled
+- name: papr_num
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("black", "black")
+    color10: ("black", "black")
+    color2: ("black", "black")
+    color3: ("black", "black")
+    color4: ("black", "black")
+    color5: ("black", "black")
+    color6: ("black", "black")
+    color7: ("black", "black")
+    color8: ("black", "black")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: ''
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    max: '12'
+    min: '0'
+    name: '"PAPR of the transmitted signal (dB)"'
+    nconnections: '1'
+    type: float
+    unit1: dB
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2376, 164.0]
+    rotation: 0
+    state: enabled
+- name: papr_peak
+  id: blocks_max_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '1'
+    type: float
+    vlen: '100000'
+    vlen_out: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1344, 200.0]
+    rotation: 0
+    state: enabled
+- name: papr_sub
+  id: blocks_sub_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2144, 156.0]
+    rotation: 0
+    state: enabled
+- name: papr_sum
+  id: blocks_integrate_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '100000'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1664, 68.0]
+    rotation: 0
+    state: enabled
+- name: peak_db
+  id: blocks_nlog10_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '10'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1592, 132.0]
+    rotation: 0
+    state: enabled
+- name: phase_rot
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: cmath.exp(-1j*math.radians(phase))
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [228.0, 1344]
+    rotation: 270
+    state: enabled
+- name: pluto_rx
+  id: iio_pluto_source
+  parameters:
+    affinity: ''
+    alias: ''
+    bandwidth: '1000000'
+    bbdc: 'True'
+    buffer_size: '32768'
+    comment: ''
+    filter: ''
+    filter_source: '''Auto'''
+    fpass: '0'
+    frequency: int(f_tx)
+    fstop: '0'
+    gain1: '''manual'''
+    len_tag_key: ''
+    manual_gain1: rx_gain
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    quadrature: 'True'
+    rfdc: 'True'
+    samplerate: int(samp_rate)
+    type: fc32
+    uri: 192.168.1.10
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [120, 824.0]
+    rotation: 0
+    state: enabled
+- name: pluto_tx
+  id: iio_pluto_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    attenuation1: tx_atten
+    bandwidth: '1000000'
+    buffer_size: '32768'
+    comment: ''
+    cyclic: 'False'
+    filter: ''
+    filter_source: '''Auto'''
+    fpass: '0'
+    frequency: int(f_tx)
+    fstop: '0'
+    len_tag_key: ''
+    samplerate: int(samp_rate)
+    type: fc32
+    uri: 192.168.1.10
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1968, 324.0]
+    rotation: 0
+    state: enabled
+- name: real_part
+  id: blocks_complex_to_real
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1104, 1504.0]
+    rotation: 0
+    state: enabled
+- name: recorder
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"\nSDR Lab I/Q recorder -- source code for a GNU Radio Companion\
+      \ \"Python Block\".\n\nWrites raw complex-float32 (cf32) I/Q files named by\
+      \ the lab rule\n    teamID_labNN_fc_fs_gain_timestamp.cf32\ne.g. Team-07_lab01_98000000_2048000_40.2_20261005T101502.cf32\n\
+      \n* A new file is opened each time `record` changes from False to True.\n* Recording\
+      \ stops when `record` returns to False or after `max_seconds`.\n* If fc, fs\
+      \ or gain change while recording, the file is closed, so one\n  file never mixes\
+      \ two settings (untick / tick `record` for a new take).\n\"\"\"\nimport os\n\
+      import time\n\nimport numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n\
+      \    def __init__(self, team='Team-00', lab=1, fc=100e6, fs=2.048e6, gain=0.0,\n\
+      \                 record=False, max_seconds=5.0, folder='.'):\n        gr.sync_block.__init__(self,\
+      \ name='SDR Lab IQ Recorder',\n                               in_sig=[np.complex64],\
+      \ out_sig=None)\n        # Attributes named like the arguments can be changed\
+      \ at run time\n        # from GRC variables (QT GUI Range, QT GUI Check Box,\
+      \ ...).\n        self.team, self.lab = team, lab\n        self.fc, self.fs,\
+      \ self.gain = fc, fs, gain\n        self.record, self.max_seconds, self.folder\
+      \ = record, max_seconds, folder\n        self._fh = None       # open file (None\
+      \ = not recording)\n        self._n = 0           # samples written to the current\
+      \ file\n        self._key = None      # (fc, fs, gain) when the file was opened\n\
+      \        self._armed = True    # False after a take until `record` is released\n\
+      \n    def _open(self):\n        stamp = time.strftime('%Y%m%dT%H%M%S')\n   \
+      \     name = '%s_lab%02d_%d_%d_%.1f_%s.cf32' % (\n            self.team, int(self.lab),\
+      \ round(self.fc), round(self.fs),\n            self.gain, stamp)\n        os.makedirs(self.folder,\
+      \ exist_ok=True)\n        self._fh = open(os.path.join(self.folder, name), 'wb')\n\
+      \        self._n, self._key = 0, (self.fc, self.fs, self.gain)\n        print('[REC]\
+      \ start ' + name)\n\n    def _close(self, why):\n        self._fh.close()\n\
+      \        self._fh, self._armed = None, False\n        print('[REC] stop  %d\
+      \ samples = %.2f s (%s)'\n              % (self._n, self._n / self.fs, why))\n\
+      \n    def work(self, input_items, output_items):\n        x = input_items[0]\n\
+      \        if not self.record:\n            if self._fh is not None:\n       \
+      \         self._close('record off')\n            self._armed = True\n      \
+      \  elif self._fh is None and self._armed:\n            self._open()\n      \
+      \  if self._fh is not None:\n            if (self.fc, self.fs, self.gain) !=\
+      \ self._key:\n                self._close('fc/fs/gain changed')\n          \
+      \  else:\n                left = int(self.max_seconds * self.fs) - self._n\n\
+      \                n = min(len(x), left)\n                x[:n].tofile(self._fh)\n\
+      \                self._n += n\n                if n == left:\n             \
+      \       self._close('max_seconds reached')\n        return len(x)\n\n    def\
+      \ stop(self):\n        if self._fh is not None:\n            self._close('flowgraph\
+      \ stopped')\n        return True\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    fc: f_tx
+    folder: '''.'''
+    fs: samp_rate
+    gain: rx_gain
+    lab: '5'
+    max_seconds: '5.0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    record: rec
+    team: team
+  states:
+    _io_cache: ('SDR Lab IQ Recorder', 'blk', [('team', "'Team-00'"), ('lab', '1'),
+      ('fc', '100000000.0'), ('fs', '2048000.0'), ('gain', '0.0'), ('record', 'False'),
+      ('max_seconds', '5.0'), ('folder', "'.'")], [('0', 'complex', 1)], [], '', ['fc',
+      'folder', 'fs', 'gain', 'lab', 'max_seconds', 'record', 'team'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [728, 924.0]
+    rotation: 0
+    state: enabled
+- name: rrc_rx
+  id: root_raised_cosine_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: alpha
+    comment: ''
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ntaps: span*sps + 1
+    samp_rate: samp_rate
+    sym_rate: samp_rate/sps
+    type: fir_filter_ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 1336.0]
+    rotation: 0
+    state: enabled
+- name: rrc_tx
+  id: root_raised_cosine_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: alpha
+    comment: ''
+    decim: '1'
+    gain: sps
+    interp: sps
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ntaps: span*sps + 1
+    samp_rate: samp_rate
+    sym_rate: samp_rate/sps
+    type: interp_fir_filter_ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 312.0]
+    rotation: 0
+    state: enabled
+- name: rx_select
+  id: blocks_selector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    enabled: 'True'
+    input_index: rx_filt
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    num_outputs: '1'
+    output_index: '0'
+    showports: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [680, 1484.0]
+    rotation: 0
+    state: enabled
+- name: rx_spec
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.1'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'True'
+    fc: '0'
+    fftsize: '4096'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Received spectrum"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '0'
+    ymin: '-140'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [648, 1200.0]
+    rotation: 0
+    state: enabled
+- name: rxlvl_log
+  id: blocks_nlog10_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '20'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [648, 796.0]
+    rotation: 0
+    state: enabled
+- name: rxlvl_num
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("black", "black")
+    color10: ("black", "black")
+    color2: ("black", "black")
+    color3: ("black", "black")
+    color4: ("black", "black")
+    color5: ("black", "black")
+    color6: ("black", "black")
+    color7: ("black", "black")
+    color8: ("black", "black")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: ''
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    max: '0'
+    min: '-100'
+    name: '"RX level (dBFS)"'
+    nconnections: '1'
+    type: float
+    unit1: dB
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 852.0]
+    rotation: 0
+    state: enabled
+- name: rxlvl_rms
+  id: blocks_rms_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: 1e-4
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [456, 796.0]
+    rotation: 0
+    state: enabled
+- name: to_symbols
+  id: digital_chunks_to_symbols_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    dimension: '1'
+    in_type: byte
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    out_type: complex
+    symbol_table: '[-1, 1]'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [344, 344.0]
+    rotation: 0
+    state: enabled
+- name: tx_level
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: tx_amp
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1472, 396.0]
+    rotation: 0
+    state: enabled
+- name: tx_power
+  id: blocks_complex_to_mag_squared
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [888, 120.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [bits, '0', to_symbols, '0']
+- [eye_meter, '0', eye_num, '0']
+- [eye_meter, '1', eye_num, '1']
+- [eye_meter, '2', eye_num, '2']
+- [mean_db, '0', papr_sub, '1']
+- [papr_block, '0', papr_peak, '0']
+- [papr_peak, '0', peak_db, '0']
+- [papr_sub, '0', papr_num, '0']
+- [papr_sum, '0', mean_db, '0']
+- [peak_db, '0', papr_sub, '0']
+- [phase_rot, '0', rrc_rx, '0']
+- [phase_rot, '0', rx_select, '1']
+- [pluto_rx, '0', phase_rot, '0']
+- [pluto_rx, '0', recorder, '0']
+- [pluto_rx, '0', rx_spec, '0']
+- [pluto_rx, '0', rxlvl_rms, '0']
+- [real_part, '0', eye_meter, '0']
+- [real_part, '0', eye_rx, '0']
+- [rrc_rx, '0', rx_select, '0']
+- [rrc_tx, '0', tx_level, '0']
+- [rrc_tx, '0', tx_power, '0']
+- [rx_select, '0', const, '0']
+- [rx_select, '0', real_part, '0']
+- [rxlvl_log, '0', rxlvl_num, '0']
+- [rxlvl_rms, '0', rxlvl_log, '0']
+- [to_symbols, '0', rrc_tx, '0']
+- [tx_level, '0', pluto_tx, '0']
+- [tx_power, '0', papr_block, '0']
+- [tx_power, '0', papr_sum, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

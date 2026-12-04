@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 4 Pre-lab — Pulse Shaping and Matched Filter</title>
+  <meta name="description" content="SDR Lab, Lab 4 pre-lab report (Team SDR): rectangular vs raised-cosine pulses, Nyquist criterion, bandwidth vs roll-off, matched filter, eye opening vs roll-off and filter length, PAPR, with GNU Radio 3.10 simulations of the pre-lab flowgraph.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7bdc'/%3E%3Cpath d='M4 17c3-8 5-8 8 0s5 8 8 0 5-8 8 0' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/sdr-theme.css">
+  <style>
+    .eq { font-family: var(--mono); font-size: .9rem; background: var(--bg-soft); padding: 8px 12px; border-radius: 8px; display: inline-block; margin: 4px 0; }
+    .fig { margin: 10px 0 18px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .fig img { width: 100%; height: auto; }
+    .fig figcaption { color: #5a6476; font-size: .84rem; padding: 6px 4px 0; }
+    .task { border-top: 1px solid var(--border); padding-top: 40px; margin-top: 40px; }
+    .task h2 { margin-bottom: 14px; }
+    .pdf-link { margin-left: 8px; }
+    .stage { margin: 0 0 8px; }
+    @media print {
+      :root { --bg: #fff; --bg-elev: #fff; --bg-soft: #f2f4f7; --text: #111; --text-dim: #444; --border: #ccc; }
+      .nav, footer, .page-head canvas, .no-print { display: none !important; }
+      body { font-size: 10.5pt; }
+      .page-head { padding: 0 0 12px; }
+      .task { page-break-before: auto; margin-top: 18px; padding-top: 14px; }
+      .fig, table, .eq { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+      .container { max-width: none; padding: 0; }
+    }
+    @page { size: A4; margin: 16mm 14mm; }
+  </style>
+</head>
+<body class="sdr">
+
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="../../"><span class="brand-mark">MK</span> M. A. Khoshkam</a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links">
+      <a href="../../">Home</a>
+      <a class="pill" href="../">SDR Lab</a>
+      <a href="#t2">Theory</a>
+      <a href="#t3">Design</a>
+      <a href="#t4">Simulation</a>
+      <a href="#t5">Predictions</a>
+      <a href="prelab.pdf">PDF</a>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head scope strip">
+    <canvas data-scope data-fc="434" data-span="1" aria-hidden="true"></canvas>
+    <div class="container">
+      <a class="eyebrow" href="../">← SDR Lab · Lab 04 · Pre-lab report</a>
+      <h1>Pulse Shaping and the Matched Filter</h1>
+      <div class="course-meta">
+        <span><b>Team SDR:</b> Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+        <span><b>Course:</b> Software-Defined Radio Laboratory, Sharif University of Technology (handout: Experiment 5 “Pulse shaping and matched filter”, pre-lab)</span>
+        <span><b>Simulations:</b> the pre-lab flowgraph (<span class="mono">lab05_sim.grc</span>: 1 MS/s, 10 samples per symbol, 100 kBaud) run with the same GNU Radio 3.10.12.0 blocks (radioconda): Chunks to Symbols, Repeat, Root Raised Cosine Filter ×2, Delay, Noise Source; eye opening with the handed-out Eye Meter algorithm</span>
+        <span class="no-print"><a class="btn pdf-link" href="prelab.pdf">Download PDF</a></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container lab-page">
+
+  <!-- ================================================================ task 1 -->
+  <section class="task" id="t1">
+    <span class="kicker">Task 1</span>
+    <h2>One-page summary: two problems, one criterion, two halves</h2>
+    <p class="stage"><b>The two problems.</b> A BPSK symbol sent as a rectangular pulse of length T<sub>s</sub> has a sinc spectrum: the first side lobe is only 13 dB below the peak
+      (−13.0 dB in our simulation) and the lobes fall as 1/f, so the signal spills far into the neighbouring channels; 99 % of its power needs about 8 times the symbol rate. Filtering
+      it carelessly narrows the spectrum but stretches each pulse in time, so every symbol leaks onto its neighbours at their sampling instants: inter-symbol interference (ISI). Pulse shaping
+      chooses a pulse that is narrow in frequency <i>and</i> does no harm at the sampling instants.</p>
+    <p class="stage"><b>Nyquist’s criterion.</b> Overlap in time is allowed as long as the overall pulse h(t) (transmitter, channel and receive filter together) is 1 at its own sampling instant
+      and exactly 0 at every other multiple of T<sub>s</sub>. In frequency this means the copies of H(f) shifted by multiples of 1/T<sub>s</sub> add up to a constant. The narrowest such pulse is the
+      sinc (bandwidth R<sub>s</sub>/2), but its 1/t tails make it fragile against timing errors. The raised cosine (RC) replaces the brick-wall edge by a half-cosine of width α·R<sub>s</sub>: it
+      keeps the zeros at nT<sub>s</sub> for every roll-off α, its tails decay as 1/t³, and it costs a bandwidth of (1+α)R<sub>s</sub> at RF.</p>
+    <p class="stage"><b>Why the filter is split.</b> To maximise the SNR at the sampling instant the receive filter must be matched to the received pulse, h<sub>R</sub>(t) = g(T<sub>0</sub> − t), i.e. have the same
+      magnitude response |G(f)|. For zero ISI the product G(f)·H<sub>R</sub>(f) must be an RC. Both are satisfied at once by putting √H<sub>RC</sub>(f), the root raised cosine (RRC), on each side.
+      The RRC pulse alone is not Nyquist: the signal on the cable has ISI (eye opening 0.69 in our simulation) and the eye only opens after the receive RRC (0.99). In GNU Radio both halves are
+      the <b>Root Raised Cosine Filter</b> block: interpolating by sps with Gain = sps in the transmitter, decimation 1 and Gain 1 in the receiver. The practical choices are α
+      (bandwidth against tail length, eye width and PAPR) and the filter length N<sub>span</sub> (residual ISI and side lobes against delay and computation).</p>
+  </section>
+
+  <!-- ================================================================ task 2 -->
+  <section class="task" id="t2">
+    <span class="kicker">Task 2</span>
+    <h2>Theory questions</h2>
+
+    <h3 class="sub-h">2.1 Nyquist criterion for the raised cosine — and why the RRC alone fails it</h3>
+    <p><span class="eq">h<sub>RC</sub>(t) = sinc(t/T<sub>s</sub>) · cos(παt/T<sub>s</sub>) / (1 − (2αt/T<sub>s</sub>)²)</span></p>
+    <p>At t = nT<sub>s</sub>: the first factor is sin(πn)/(πn), which is 1 for n = 0 and 0 for every other integer n. The second factor is finite at all integers except possibly where the denominator vanishes,
+      n = ±1/(2α). There both numerator and denominator go to zero, and by L’Hôpital cos(παt/T)/(1 − (2αt/T)²) → π/4, a finite value. So the product is sinc(n)·(finite) = 0 for every n ≠ 0 and every
+      0 ≤ α ≤ 1 (even when 1/(2α) is an integer, e.g. α = 0.5 or 0.25, the sinc zero still wins). Equivalently, in frequency the RC edge is odd-symmetric around 1/(2T<sub>s</sub>): the copy shifted by
+      1/T<sub>s</sub> fills exactly what the edge removes, so Σ<sub>k</sub> H(f − k/T<sub>s</sub>) = T<sub>s</sub>.</p>
+    <p><b>RRC alone.</b> Its spectrum is √H<sub>RC</sub>: in the roll-off band the two overlapping copies are cos θ and sin θ of the same angle, and cos θ + sin θ is not constant (it rises to √2
+      in the middle), so the folded spectrum is not flat and h<sub>RRC</sub>(nT<sub>s</sub>) ≠ 0. For α = 0.35 we read from the GNU Radio taps (normalised to the peak):
+      <b>h(±T<sub>s</sub>) = −0.077, h(±2T<sub>s</sub>) = +0.052, h(±3T<sub>s</sub>) = −0.023</b>, while the RRC×RRC cascade gives ≤ 7·10⁻⁴ (truncation only). The square-root split moves the Nyquist property
+      to the product of the two filters, never to either half.</p>
+
+    <h3 class="sub-h">2.2 Bandwidth and spectral efficiency at 100 kBaud</h3>
+    <p><span class="eq">B<sub>bb</sub> = (1+α)R<sub>s</sub>/2,   B<sub>RF</sub> = (1+α)R<sub>s</sub>,   η = R<sub>b</sub>/B<sub>RF</sub> = 1/(1+α) for BPSK (1 bit/symbol)</span></p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>α</th><th class="num">B<sub>bb</sub> (kHz)</th><th class="num">B<sub>RF</sub> occupied (kHz)</th><th class="num">η (bit/s/Hz)</th><th class="num">99 % power bandwidth, simulated RRC signal (kHz)</th></tr></thead><tbody>
+      <tr><td class="num">0.2</td><td class="num">60</td><td class="num"><b>120</b></td><td class="num"><b>0.83</b></td><td class="num">107.2</td></tr>
+      <tr><td class="num">0.35</td><td class="num">67.5</td><td class="num"><b>135</b></td><td class="num"><b>0.74</b></td><td class="num">116.0</td></tr>
+      <tr><td class="num">0.5</td><td class="num">75</td><td class="num"><b>150</b></td><td class="num"><b>0.67</b></td><td class="num">126.7</td></tr>
+    </tbody></table></div>
+    <p>The (1+α)R<sub>s</sub> figure is the absolute width (the spectrum is exactly zero outside it). The 99 % bandwidth is smaller because the roll-off band carries little power. For comparison,
+      the rectangular pulse needs 200 kHz to its first nulls and about 820 kHz for 99 % of its power (η ≈ 0.12).</p>
+
+    <h3 class="sub-h">2.3 The matched filter maximises the SNR, and the maximum is 2E<sub>g</sub>/N<sub>0</sub></h3>
+    <p>Received signal r(t) = g(t) + n(t), with white noise of two-sided density N<sub>0</sub>/2, through a linear filter h(t), sampled at T<sub>0</sub>. The signal sample and the noise power are</p>
+    <p><span class="eq">y<sub>s</sub>(T<sub>0</sub>) = ∫ h(τ) g(T<sub>0</sub> − τ) dτ,      σ² = (N<sub>0</sub>/2) ∫ h²(τ) dτ</span></p>
+    <p><span class="eq">SNR = y<sub>s</sub>² / σ² = [∫ h(τ) g(T<sub>0</sub> − τ) dτ]² / ((N<sub>0</sub>/2) ∫ h²(τ) dτ)</span></p>
+    <p>By the Cauchy–Schwarz inequality, [∫ a b]² ≤ ∫ a² · ∫ b², with equality if and only if a = k·b. With a = h(τ) and b = g(T<sub>0</sub> − τ):</p>
+    <p><span class="eq">SNR ≤ ∫ h² · ∫ g²(T<sub>0</sub> − τ)dτ / ((N<sub>0</sub>/2) ∫ h²) = 2E<sub>g</sub> / N<sub>0</sub>,      E<sub>g</sub> = ∫ g²(t) dt</span></p>
+    <p>The bound does not depend on h, and it is reached only for h(τ) = k·g(T<sub>0</sub> − τ): the matched filter (the gain k cancels). Two remarks: the maximum depends only on the pulse energy, not on its shape,
+      so pulse shaping costs no SNR; and for a symmetric pulse such as the RRC, g(T<sub>0</sub> − t) is the same pulse delayed, so the receive filter is simply the transmit filter again.
+      Simulated with E<sub>s</sub>/N<sub>0</sub> = 10 dB (Noise Source over the full 1 MHz): SNR plus interference at the decision instant <b>13.0 dB with the matched filter, 3.6 dB without</b>
+      (handout: 13.0 / 3.7 dB). 10 log 2 = 3 dB above E<sub>s</sub>/N<sub>0</sub> is exactly 2E<sub>g</sub>/N<sub>0</sub>, and about 10 log(f<sub>s</sub>/R<sub>s</sub>) = 10 dB is lost without the filter.</p>
+
+    <h3 class="sub-h">2.4 Reading the eye: why only ±1 at 0, 10 and 20 µs, but many traces in between</h3>
+    <p>After the matched filter the overall pulse is a raised cosine, which is zero at every other symbol’s sampling instant. At t = kT<sub>s</sub> (0, 10, 20 µs at 100 kBaud) the output is therefore
+      the current symbol alone, a<sub>k</sub> = ±1, whatever its neighbours are. Between those instants the tails of the neighbouring pulses are not zero, and their sum depends on the random pattern of
+      the surrounding symbols: with significant tails over about ±3 symbols there are 2⁶ = 64 possible patterns, each drawing its own trajectory, so the eye shows a bundle of curves that all pass through the
+      two points ±1 at the decision instants (figure 5, middle; figure 3 marks the samples on a random sequence: |a<sub>k</sub>| = 0.983…1.003 with span 11).</p>
+
+    <h3 class="sub-h">2.5 RC or RRC: which needs more bandwidth?</h3>
+    <p>Both occupy exactly the same absolute band, (1+α)R<sub>s</sub>, because √H is zero where H is zero. Inside the roll-off band the RRC falls more slowly (the square root of a value below 1 is larger), so its
+      power is spread a little wider:</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>α</th><th class="num">Absolute (kHz)</th><th class="num">−3 dB width RC / RRC (kHz)</th><th class="num">99 % power RC / RRC (kHz)</th></tr></thead><tbody>
+      <tr><td class="num">0.2</td><td class="num">120</td><td class="num">94.6 / 100.0</td><td class="num">100.8 / 107.3</td></tr>
+      <tr><td class="num">0.35</td><td class="num">135</td><td class="num">90.5 / 100.0</td><td class="num">105.6 / 116.7</td></tr>
+      <tr><td class="num">0.5</td><td class="num">150</td><td class="num">86.4 / 100.0</td><td class="num">111.4 / 126.8</td></tr>
+    </tbody></table></div>
+    <p>The RRC is always 3 dB down exactly at R<sub>s</sub>/2 (−3 dB width = R<sub>s</sub>); the RC is 6 dB down there. <b>The difference is minor (6–14 % in 99 % bandwidth) and does not change the channel
+      plan</b>, because the occupied band is the same. What matters in practice: the signal on the air is always the RRC one (the RC only exists inside the receiver), and with a truncated filter the
+      side lobes of the truncation (−43 dB for span 11, −23 dB for span 4, figure 1) dominate the out-of-band emission far more than the RC/RRC difference.</p>
+
+    <h3 class="sub-h">2.6 Roll-off from the spectrum: flat to ±32.5 kHz, zero at ±67.5 kHz</h3>
+    <p>For an RC (or RRC) spectrum the flat part ends at (1−α)R<sub>s</sub>/2 and the band ends at (1+α)R<sub>s</sub>/2. Adding the two edges gives R<sub>s</sub> = 32.5 + 67.5 = 100 kHz (consistent with
+      100 kBaud); subtracting gives αR<sub>s</sub> = 67.5 − 32.5 = 35 kHz, so <b>α = 0.35</b>. Check: the edge is centred at R<sub>s</sub>/2 = 50 kHz, where an RC is at half amplitude (−6 dB) and an RRC at
+      −3 dB; the width of the transition (35 kHz) divided by the symbol rate gives α directly.</p>
+
+    <h3 class="sub-h">2.7 What decides the “best” α? (conflicting criteria)</h3>
+    <ul class="bul">
+      <li><b>Spectral efficiency / adjacent channels</b> — favours small α: B = (1+α)R<sub>s</sub>, η = 1/(1+α) (0.83 at 0.2, 0.5 at 1).</li>
+      <li><b>Filter length, latency and computation</b> — favours large α: tails decay faster, so a short filter suffices. For an eye opening ≥ 0.9 we need span 7 at α = 0.2, 5 at 0.35, 3 at 0.5 and 2 at 1 (table in Task 4).</li>
+      <li><b>Timing-error tolerance (eye width)</b> — favours large α: eye width 0.5 T<sub>s</sub> at α = 0.2, 0.7 at 0.35–0.5, 0.9 at α = 1. A symbol-timing loop locks more easily on a wide eye.</li>
+      <li><b>PAPR and amplifier back-off</b> — favours larger α: the PAPR of the transmitted RRC signal is 5.6 dB at α = 0.2 against 3.3 dB at 0.5, so a power amplifier must back off ≈ 2.3 dB more for the small α.</li>
+      <li><b>Sensitivity to truncation and to frequency or channel errors</b> — small α is more fragile: long tails mean residual ISI when the filter is cut, and a sharper spectral edge is more sensitive to filter mismatch.</li>
+    </ul>
+    <p>Practical values are therefore a compromise: 0.2–0.35 in bandwidth-limited systems (DVB-S2: 0.2–0.35, UMTS: 0.22), 0.5 or more where simplicity and robustness matter.</p>
+  </section>
+
+  <!-- ================================================================ task 3 -->
+  <section class="task" id="t3">
+    <span class="kicker">Task 3</span>
+    <h2>Design calculation (Table 2)</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Value</th><th>Numerical reason</th></tr></thead><tbody>
+      <tr><td>Sample rate, samples per symbol, symbol rate</td><td><b>f<sub>s</sub> = 1 MS/s, sps = 10, R<sub>s</sub> = 100 kBaud</b></td>
+        <td>R<sub>s</sub> = f<sub>s</sub>/sps. 10 samples per symbol show the eye in 1 µs steps (resolution 0.1 T<sub>s</sub>) and leave the 135 kHz signal far below the ±500 kHz Nyquist band. 1 MS/s is a rate the Pluto supports directly.</td></tr>
+      <tr><td>Taps and delay of each filter, N<sub>span</sub> = 11</td><td><b>111 taps, 55 samples = 55 µs (5.5 symbols)</b></td>
+        <td>N<sub>taps</sub> = N<sub>span</sub>·sps + 1 = 111; a linear-phase FIR delays by (N−1)/2 = 55 samples. Both filters: 110 samples = 11 symbols = <b>110 µs</b> (checked: the peak of a single pulse appears 110 samples after the symbol).</td></tr>
+      <tr><td>Taps and delay of each filter, N<sub>span</sub> = 4</td><td><b>41 taps, 20 samples = 20 µs (2 symbols)</b></td><td>4·10 + 1 = 41, (41−1)/2 = 20; both filters 40 µs.</td></tr>
+      <tr><td>Gain of the TX and RX filter so that the decision samples are ±1</td><td><b>TX Gain = sps = 10, RX Gain = 1</b> (→ 0.993; exact ±1 with RX Gain 1.007)</td>
+        <td>GNU Radio normalises <span class="mono">firdes.root_raised_cosine</span> so that the taps sum to the gain (10.000 and 1.000). The interpolating TX filter inserts 9 zeros per symbol, so it needs Gain = sps to keep the
+          level. The cascade peak is then 10·Σh<sub>RX</sub>² = <b>0.9927</b> for α = 0.35, span 11 (−0.06 dB, from truncation); the decision samples are 0.983…1.003. A residual 0.7 % is irrelevant for BPSK; RX Gain 1/0.9927 = 1.007 makes it exactly 1.</td></tr>
+      <tr><td>Occupied bandwidth for the team roll-off</td><td><b>B = (1+α)·100 kHz</b>; e.g. 120 / 125 / 130 / 135 / 150 kHz for α = 0.2 / 0.25 / 0.3 / 0.35 / 0.5</td>
+        <td>The team value has not been announced yet; the table at the end of Task 4 gives the bandwidth and the shortest filter for every α from 0.1 to 1, so the row can be filled in the session.</td></tr>
+      <tr><td>Power at the receiver input, tx_atten 70 dB, digital amplitude 0.5, direct cable</td><td><b>P<sub>rx</sub> ≈ −69.5 dBm</b> (≈ −31.5 dBFS at rx_gain 30)</td>
+        <td>P<sub>rx</sub> = P<sub>max</sub> − A<sub>tx</sub> + 20 log a − L<sub>cable</sub> = 7 − 70 − 6 − 0.5. That is 59.5 dB below the −10 dBm limit. With the Lab 2 ADC full scale (−48.2 dBm at 40.2 dB gain → −38 dBm at 30 dB) it reads ≈ −31.5 dBFS,
+          with ≈ 45 dB SNR in 100 kHz (NF 9 dB at this gain). The shaped signal has 4 dB PAPR (α = 0.35), so the peaks sit at −27.5 dBFS.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- ================================================================ task 4 -->
+  <section class="task" id="t4">
+    <span class="kicker">Task 4</span>
+    <h2>Offline simulation (lab05_sim.grc, no hardware)</h2>
+    <p><b>How we ran it.</b> The script <span class="mono">lab04_prelab_sim.py</span> (6.6 s) builds the pre-lab flowgraph with the GNU Radio blocks themselves: Random Source → Chunks to Symbols [−1, 1]; one branch
+      through Repeat ×10 (rectangular pulse), one through the interpolating Root Raised Cosine Filter (Gain 10, Num Taps span·sps+1) and then the receive Root Raised Cosine Filter (Gain 1). For single pulses
+      the source is a Vector Source with one 1 in every 64 symbols, and the three-pulse plot uses Delay blocks of 10 and 20 samples. The eye opening is computed with the same code as the handed-out
+      “SDR Lab Eye Meter” block (blocks of 500 symbols, best of the 10 sampling phases). Default α = 0.35, N<sub>span</sub> = 11.</p>
+
+    <h3 class="sub-h">4.1 One rectangular and one raised-cosine pulse, in time and frequency</h3>
+    <figure class="fig"><img src="img/fig1_single_pulse.png" alt="Single rectangular, RC and RRC pulses and their spectra"><figcaption><b>Fig. 1.</b> The rectangular pulse is compact in time but its sinc spectrum
+      has side lobes at −13, −18, −21 dB and nulls every 100 kHz. The raised cosine is spread over several symbols with zeros at every 10 µs, and its spectrum ends at 67.5 kHz (truncation lobes below −87 dB).
+      The RRC alone (dashed) has no zeros at multiples of 10 µs; its spectrum is the one on the cable, with truncation lobes at −43 dB.</figcaption></figure>
+
+    <h3 class="sub-h">4.2 Three consecutive raised-cosine pulses</h3>
+    <figure class="fig"><img src="img/fig2_three_pulses.png" alt="Three RC pulses one symbol apart"><figcaption><b>Fig. 2.</b> The same pulse delayed by one and two symbols (Delay 10 and 20 samples). The values are read from
+      the simulated samples, not from a drawing: at the peak of each pulse the other two are 5·10⁻⁵ and 1.1·10⁻⁴ (−86 dB and −79 dB), i.e. zero up to the truncation of the 111-tap filters. The sum (dashed) passes
+      exactly through 1 at 0, 10 and 20 µs although the pulses overlap strongly in between.</figcaption></figure>
+
+    <h3 class="sub-h">4.3 Random signal after the matched filter, with the decision samples</h3>
+    <figure class="fig"><img src="img/fig3_decisions.png" alt="Random symbols after the matched filter with decision samples"><figcaption><b>Fig. 3.</b> After RRC TX + RRC RX (110 samples of delay removed) the waveform overshoots
+      between symbols, but at t = kT<sub>s</sub> (red) it is ±1: over 40 000 symbols |a<sub>k</sub>| = 0.983…1.003 and no sign errors.</figcaption></figure>
+
+    <h3 class="sub-h">4.4 Spectra of the three signals</h3>
+    <figure class="fig"><img src="img/fig4_spectra.png" alt="Spectra of rectangular, RRC and RC signals"><figcaption><b>Fig. 4.</b> Random BPSK at 100 kBaud. Rectangular: sinc² lobes up to the Nyquist band. RRC: flat to
+      32.5 kHz and down by 67.5 kHz, with a −43 dB truncation floor. RC (after the receive filter): the square of the RRC response, so it falls twice as fast in dB. 99 % bandwidths: 822 kHz, 116 kHz and 105 kHz.</figcaption></figure>
+
+    <h3 class="sub-h">4.5 Eye diagram before and after the matched filter</h3>
+    <figure class="fig"><img src="img/fig5_eyes.png" alt="Eye diagrams"><figcaption><b>Fig. 5.</b> Left: the RRC signal on the cable already looks like an eye, but the traces at the sampling instant are spread
+      (opening 0.69): ISI. Middle: after the matched filter all traces meet at ±1 (opening 0.99). Right: with span 4 the filters are too short and the crossing points are blurred (opening 0.87).</figcaption></figure>
+
+    <h3 class="sub-h">4.6 Eye opening against roll-off and filter length</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>α (N<sub>span</sub> = 11)</th><th class="num">Eye opening, matched filter</th><th class="num">Eye width (T<sub>s</sub>)</th><th class="num">Opening without RX filter</th><th class="num">PAPR of TX signal</th><th class="num">99 % bandwidth</th></tr></thead><tbody>
+      <tr><td class="num">0.2</td><td class="num"><b>0.983</b></td><td class="num">0.5</td><td class="num">0.693</td><td class="num">5.56 dB</td><td class="num">107.2 kHz</td></tr>
+      <tr><td class="num">0.35</td><td class="num"><b>0.991</b></td><td class="num">0.7</td><td class="num">0.693</td><td class="num">4.00 dB</td><td class="num">116.0 kHz</td></tr>
+      <tr><td class="num">0.5</td><td class="num"><b>0.994</b></td><td class="num">0.7</td><td class="num">0.732</td><td class="num">3.29 dB</td><td class="num">126.7 kHz</td></tr>
+      <tr><td class="num">1</td><td class="num"><b>0.998</b></td><td class="num">0.9</td><td class="num">0.825</td><td class="num">3.62 dB</td><td class="num">163.6 kHz</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>N<sub>span</sub> (α = 0.35)</th><th class="num">Taps per filter</th><th class="num">Eye opening</th><th class="num">Eye width (T<sub>s</sub>)</th><th class="num">Highest side lobe of TX spectrum (&gt; 80 kHz)</th></tr></thead><tbody>
+      <tr><td class="num">2</td><td class="num">21</td><td class="num"><b>0.649</b></td><td class="num">0.9</td><td class="num">−20.1 dB</td></tr>
+      <tr><td class="num">4</td><td class="num">41</td><td class="num"><b>0.872</b></td><td class="num">0.7</td><td class="num">−23.5 dB</td></tr>
+      <tr><td class="num">8</td><td class="num">81</td><td class="num"><b>0.967</b></td><td class="num">0.7</td><td class="num">−39.5 dB</td></tr>
+      <tr><td class="num">12</td><td class="num">121</td><td class="num"><b>0.995</b></td><td class="num">0.7</td><td class="num">−41.1 dB</td></tr>
+    </tbody></table></div>
+    <figure class="fig"><img src="img/fig6_span_papr.png" alt="Eye opening against span, and PAPR against alpha"><figcaption><b>Fig. 6.</b> Left: the opening is not monotonic in the span, because the truncated tails of the two
+      filters add up differently at each length; small α needs a longer filter. A span of 1 (11 taps) opens the eye only because the pulse is then almost rectangular, with no spectral shaping, so it is left out of the
+      design rule. Right: PAPR of the transmitted signal (α = 1 rises again because its main lobe is taller relative to its rms).</figcaption></figure>
+    <p><b>For the team roll-off (prediction 8):</b> the shortest span from which the opening stays ≥ 0.9 for every longer filter (checked up to 24):</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th>α</th><th class="num">0.1</th><th class="num">0.15</th><th class="num">0.2</th><th class="num">0.25</th><th class="num">0.3</th><th class="num">0.35</th><th class="num">0.4</th><th class="num">0.45</th><th class="num">0.5</th><th class="num">0.6–0.7</th><th class="num">0.8–1</th></tr></thead><tbody>
+      <tr><td>Bandwidth (kHz)</td><td class="num">110</td><td class="num">115</td><td class="num">120</td><td class="num">125</td><td class="num">130</td><td class="num">135</td><td class="num">140</td><td class="num">145</td><td class="num">150</td><td class="num">160–170</td><td class="num">180–200</td></tr>
+      <tr><td>Min. N<sub>span</sub> (taps)</td><td class="num">13 (131)</td><td class="num">9 (91)</td><td class="num">7 (71)</td><td class="num">6 (61)</td><td class="num">5 (51)</td><td class="num">5 (51)</td><td class="num">4 (41)</td><td class="num">3 (31)</td><td class="num">3 (31)</td><td class="num">3 (31)</td><td class="num">2 (21)</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- ================================================================ task 5 -->
+  <section class="task" id="t5">
+    <span class="kicker">Task 5</span>
+    <h2>Prediction table for the session (Table 3, 100 kBaud)</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Quantity</th><th>Prediction</th><th>Measured</th></tr></thead><tbody>
+      <tr><td>1</td><td>Occupied bandwidth for α = 0.2, 0.35, 0.5</td><td><b>120 / 135 / 150 kHz</b> absolute; 99 % power 107 / 116 / 127 kHz</td><td></td></tr>
+      <tr><td>2</td><td>Eye opening with matched filter, α = 0.35, N<sub>span</sub> = 11 (simulation)</td><td><b>0.991</b> (width 0.7 T<sub>s</sub>); on hardware lower because of noise and the sampling-phase grid</td><td></td></tr>
+      <tr><td>3</td><td>Eye opening without receive filter (simulation)</td><td><b>0.693</b></td><td></td></tr>
+      <tr><td>4</td><td>Eye opening with N<sub>span</sub> = 2 and 4 (α = 0.35)</td><td><b>0.649 and 0.872</b></td><td></td></tr>
+      <tr><td>5</td><td>Which α gives the higher peaks: 0.2 or 0.5? Why?</td><td><b>0.2</b>: PAPR 5.6 dB vs 3.3 dB. Its tails are larger and longer, so for some symbol patterns many tails add in phase and build high peaks.</td><td></td></tr>
+      <tr><td>6</td><td>Total delay of the two filters, N<sub>span</sub> = 11</td><td><b>110 µs</b> (110 samples = 11 symbols)</td><td></td></tr>
+      <tr><td>7</td><td>Power at the receiver input with the initial settings</td><td><b>−69.5 dBm</b> (≈ −31.5 dBFS at rx_gain 30)</td><td></td></tr>
+      <tr><td>8</td><td>Team roll-off: bandwidth and shortest filter for opening 0.9</td><td>(1+α)·100 kHz and the span from the table above (e.g. α = 0.25 → 125 kHz, span 6; α = 0.5 → 150 kHz, span 3)</td><td></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- ================================================================ task 6 -->
+  <section class="task" id="t6">
+    <span class="kicker">Task 6</span>
+    <h2>Three likely mistakes and how to prevent them</h2>
+    <ol class="bul">
+      <li><b>Cable loopback with too much level (or an antenna).</b> In this lab the Pluto’s TX is cabled straight into its own RX with no external attenuator, so all the attenuation comes from tx_atten. At 40 dB,
+        P<sub>rx</sub> = −39.5 dBm, which with rx_gain 30 is already at the ADC full scale (≈ −38 dBm) before adding the 4 dB PAPR: the eye clips and the opening falls for a reason that has nothing to do with
+        pulse shaping. <i>Prevention:</i> start at tx_atten 70 dB (−69.5 dBm), never below 40 dB, raise rx_gain first and only then lower tx_atten; keep the received level near −20 dBFS. Connect or remove the
+        cable only with the flowgraph stopped, and never put an antenna on the TX port.</li>
+      <li><b>Inconsistent sps, gain or symbol rate between blocks.</b> Our first <span class="mono">lab04_sim.grc</span> still has sps = 30 (33.3 kBaud), so every bandwidth would be a third of the predictions; a TX
+        filter with Gain 1 instead of sps gives decision samples of 0.1; an Eye Sink or Eye Meter with a different “samples per symbol” draws a meaningless eye. <i>Prevention:</i> one <span class="mono">sps</span> variable
+        (10) used by Repeat, both RRC filters (Symbol Rate = samp_rate/sps, Num Taps = span·sps+1), the Eye Sink and the Eye Meter; TX Gain = sps, RX Gain = 1; check that one isolated symbol gives a 0.99 peak.</li>
+      <li><b>Wrong sampling instant or carrier phase on the hardware.</b> The two filters delay by 110 samples and the Pluto adds an unknown delay, so a fixed decimation phase can sample at the edge of the eye. In the
+        complex loopback the carrier also arrives with an arbitrary phase (TX and RX share the oscillator, so it is constant), and taking the real part of a rotated signal shrinks the eye — at 90° it closes.
+        <i>Prevention:</i> let the Eye Meter pick the best of the 10 phases, compare with Delay blocks set from the formulas (span·sps for RC, span·sps/2 for RRC); rotate the received signal with the phase slider until
+        the imaginary part is minimal before Complex to Real; record a file so the eye can be re-measured offline.</li>
+    </ol>
+  </section>
+
+  <section class="task no-print" id="files">
+    <span class="kicker">Files</span>
+    <h2>Scripts, flowgraphs and raw results</h2>
+    <ul class="bul small">
+      <li>Simulation of all figures and tables on this page: <a href="../labs/lab-04/files/lab04_prelab_sim.py">lab04_prelab_sim.py</a> (radioconda, GNU Radio 3.10.12.0) → <a href="prelab-data.json">prelab-data.json</a></li>
+      <li>Our flowgraphs for the session: <a href="../labs/lab-04/files/lab04_sim.grc">lab04_sim.grc</a> (pre-lab simulation, set sps = 10) · <a href="../labs/lab-04/files/lab04_sim_2.grc">lab04_sim_2.grc</a> (sps 10, span slider) ·
+        <a href="../labs/lab-04/files/lab04_link.grc">lab04_link.grc</a> (Pluto loopback with Eye Meter, PAPR, phase rotation and recorder)</li>
+      <li>PDF of this page: <a href="prelab.pdf">prelab.pdf</a></li>
+      <li><b>AI tools:</b> Claude (Anthropic) was used to write the simulation script, produce the figures and draft this page; the derivations and design choices were checked by the team.</li>
+    </ul>
+  </section>
+
+  <section class="task" id="refs">
+    <span class="kicker">References</span>
+    <ol class="bul small">
+      <li>SDR Laboratory, “Pulse Shaping” lab text and Experiment 5 pre-lab guide and theory, Sharif University of Technology, 2026.</li>
+      <li>J. G. Proakis and M. Salehi, <i>Digital Communications</i>, 5th ed., McGraw-Hill, 2008 (signal design for band-limited channels; optimum receiver).</li>
+      <li>M. Lichtman, <i>PySDR: A Guide to SDR and DSP using Python</i>, chapter “Pulse Shaping”, https://pysdr.org</li>
+      <li>GNU Radio project, GNU Radio Wiki: Root Raised Cosine Filter, QT GUI Eye Sink, https://wiki.gnuradio.org</li>
+    </ol>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span data-year></span> Team SDR — Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+    <a href="../">← Back to SDR Lab</a>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/sdr-scope.js"></script>
+</body>
+</html>

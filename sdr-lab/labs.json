@@ -141,6 +141,46 @@
           "label": "Lab report — session 2 (stereo & RDS)"
         }
       ]
+    },
+    {
+      "id": "lab-04",
+      "number": 4,
+      "title": "Pulse Shaping and Matched Filter",
+      "date": "2026-12-06",
+      "status": "in-progress",
+      "page": "lab-04/prelab.html",
+      "pageLabel": "Open the pre-lab report →",
+      "pages": [
+        {
+          "href": "lab-04/prelab.html",
+          "label": "Pre-lab report"
+        }
+      ],
+      "highlights": [
+        {
+          "k": "B (α = 0.2 / 0.35 / 0.5)",
+          "v": "120 / 135 / 150 kHz"
+        },
+        {
+          "k": "Eye opening, MF / no RX filter",
+          "v": "0.991 / 0.693"
+        },
+        {
+          "k": "MF gain @ Es/N0 10 dB",
+          "v": "13.0 vs 3.6 dB"
+        },
+        {
+          "k": "PAPR α = 0.2 / 0.5",
+          "v": "5.6 / 3.3 dB"
+        }
+      ],
+      "summary": "Pre-lab for pulse shaping with root-raised-cosine filters at 100 kBaud (1 MS/s, 10 samples per symbol): Nyquist criterion, bandwidth and spectral efficiency against roll-off, matched-filter proof, eye opening against roll-off and filter length, PAPR, all simulated with the GNU Radio blocks of the session flowgraph.",
+      "tasks": [
+        "One-page summary and seven theory questions (Nyquist, bandwidth, matched filter, eye, RC vs RRC, roll-off from a spectrum, best α)",
+        "Design table: 111 taps / 55 µs per filter (span 11), TX Gain = sps, RX Gain 1 → 0.993, P_rx ≈ −69.5 dBm",
+        "GNU Radio simulation: single and three RC pulses (zeros at nTs to 1e-4), decisions, spectra, eyes, opening vs α and span, PAPR, MF gain",
+        "Prediction table, shortest filter for opening 0.9 for every α, three likely mistakes"
+      ]
     }
   ]
 }
