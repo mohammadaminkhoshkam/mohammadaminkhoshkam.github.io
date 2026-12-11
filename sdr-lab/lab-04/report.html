@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 4 Report — Pulse Shaping and the Matched Filter</title>
+  <meta name="description" content="The SDR Lab 4 hardware report: BPSK eye diagrams, matched filtering, pulse-shaping trade-offs, and occupied bandwidth recomputed from ADALM-Pluto I/Q captures.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a12'/%3E%3Cpath d='M3 24h4l2-3 2 2 2-14 2 14 2-9 2 9 2-4 2 5h4' stroke='%235ee6ff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/sdr-theme.css">
+  <style>
+    .lab04-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+    .lab04-pair .figx { margin: 0; }
+    .lab04-capture { overflow-wrap: anywhere; }
+    .eye-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 12px; }
+    .eye-controls label { display: flex; align-items: center; gap: 8px; }
+    .eye-controls select { padding: 5px 8px; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+    .eye-canvas { width: 100%; aspect-ratio: 820 / 300; min-height: 175px; display: block; background: var(--fig-bg); border: 1px solid var(--border); border-radius: 8px; }
+    .rep .lab04-question { break-after: avoid; }
+    @media print {
+      .rep h2, .rep h3, .rep .kicker { break-after: avoid; }
+      .rep .task > .kicker { display: block; }
+      .rep p { orphans: 3; widows: 3; }
+      .lab04-pair { grid-template-columns: repeat(2, 1fr); }
+      .lab04-pair .figx img { max-height: 68mm; object-fit: contain; }
+    }
+  </style>
+</head>
+<body class="sdr">
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="../../"><span class="brand-mark">MK</span> M. A. Khoshkam</a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links">
+      <a href="../../">Home</a>
+      <a class="pill" href="../#lab-04">SDR Lab</a>
+      <a href="prelab.html">Pre-lab</a>
+      <a href="#questions">Questions</a>
+      <a href="#files">Files</a>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head scope strip">
+    <canvas data-scope data-fc="434" data-span="0.5" aria-hidden="true"></canvas>
+    <div class="container">
+      <a class="eyebrow" href="../#lab-04">← SDR Lab · Lab 04 · Lab report</a>
+      <h1>Pulse Shaping and the Matched Filter</h1>
+      <div class="course-meta">
+        <span><b>Team SDR:</b> Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+        <span><b>Course:</b> Software-Defined Radio Laboratory, Sharif University of Technology · Experiment 4</span>
+        <span><b>Session:</b> 6 Dec 2026 · ADALM-Pluto cabled TX/RX · 434 MHz · 1 MS/s · BPSK · GNU Radio 3.10</span>
+        <span class="no-print"><a class="btn" href="../labs/lab-04/report/report.pdf">Download PDF</a></span>
+      </div>
+      <nav class="toc" aria-label="Report sections">
+        <a href="#summary">Summary</a><a href="#setup">Setup</a><a href="#baseline">1 · First eye</a><a href="#filter">2 · Matched filter</a>
+        <a href="#span">3 · Filter length</a><a href="#rolloff">4 · Roll-off</a><a href="#replay">I/Q replay</a><a href="#questions">Questions 1–9</a>
+        <a href="#pred">Prediction vs measurement</a><a href="#files">Files</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="container lab-page rep">
+  <section class="task" id="summary">
+    <span class="kicker">Summary</span>
+    <h2>What we measured</h2>
+    <div class="kpi">
+      <div class="card stat"><div class="n">250<i>kBaud</i></div><div class="l">Early hardware runs used 4 samples per symbol at 1 MS/s.</div></div>
+      <div class="card stat"><div class="n">97.2–148.6<i>kHz</i></div><div class="l">99% occupied bandwidth from the four 11-sps recordings, α = 0.2 to 1.</div></div>
+      <div class="card stat"><div class="n">0.545–0.909<i>Tₛ</i></div><div class="l">Live eye width across the same roll-off settings.</div></div>
+      <div class="card stat"><div class="n">5.53 / 3.30<i>dB</i></div><div class="l">TX PAPR at α = 0.2 / 0.5. At α = 1 it rose to 3.62 dB.</div></div>
+    </div>
+    <p>We sent random BPSK through the Pluto’s cabled loopback, corrected the carrier phase and switched between the matched RRC and the bypass path. Increasing α widened the occupied spectrum and opened the eye horizontally. At α = 0.35, the 11-sps raw replay reproduced the live eye opening to within 0.003. The early attenuation sweep located closure near the 89–94 dB region with the matched filter, but the available live points do not resolve a reliable matched-filter gain.</p>
+    <p class="callout"><b>Reading the evidence.</b> Handwritten PDF annotations and screenshots are readings taken at different instants. We retain both when they describe a relevant setting. “Replay” means computed from captured hardware I/Q. “Model” means simulated with the same GNU Radio RRC taps. A dash in a table marks a reading for which we have no identified source.</p>
+  </section>
+
+  <section class="task" id="setup">
+    <span class="kicker">Setup and data</span>
+    <h2>Cabled BPSK and the sample-rate settings</h2>
+    <p>One ADALM-Pluto drove its own receiver through a direct RF cable. The transmitter mapped bits to ±1, interpolated with an RRC FIR of gain <i>sps</i>, then scaled the samples by <span class="mono">tx_amp</span>. The receiver multiplied by exp(−jθ), selected either a gain-1 RRC or the bypass, and sent the real part to the eye display and the three-output Eye Meter. The recorder and RX spectrum were connected to the complex stream <em>before</em> rotation or RX filtering. The TX PAPR block measured the peak-to-mean ratio of each 100,000-sample TX block before the amplitude multiplier.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Run</th><th>Samples per symbol</th><th>Symbol rate</th><th>Evidence</th></tr></thead><tbody>
+      <tr><td>Pre-lab design and controlled span model</td><td>10</td><td>100 kBaud</td><td>Pre-lab and supplied GNU Radio simulation</td></tr>
+      <tr><td>First eye and attenuation sweep</td><td>4</td><td>250 kBaud</td><td>Team session notes, early captures and 8 µs two-symbol eye displays</td></tr>
+      <tr><td>Hardware rate sweep</td><td>2, 6, 8, 12</td><td>500, 166.7, 125, 83.3 kBaud</td><td>Screenshot filenames, eye periods and the session flowgraph</td></tr>
+      <tr><td>Four roll-off captures</td><td>11</td><td>90.909 kBaud</td><td>Capture names and widths quantized in steps of 1/11 Tₛ</td></tr>
+    </tbody></table></div>
+    <p>The archived session flowgraph places the variable <span class="mono">sps</span> on the slider whose display label says “Filter length (symbols)”, and sets <span class="mono">span = 11</span> as a separate variable. The pre-lab copy has the slider on <span class="mono">span</span> and fixes <span class="mono">sps = 10</span>. Some early captures were taken with different settings, so a saved flowgraph default is not evidence of every run. The separate branch controls and raw file tags take precedence where available.</p>
+    <p>The Eye Meter uses 500 symbols. At each sample phase it divides the gap between the inner positive and negative rails by twice the largest mean absolute level across phases. It returns the maximum of those gaps, the fraction of phases with opening above 0.05, and the index of the maximum. The screenshot is a live block reading. The replay tables report the median across blocks.</p>
+  </section>
+
+  <section class="task" id="baseline">
+    <span class="kicker">Part 1 · Table 5</span>
+    <h2>First hardware eye and phase alignment</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Pre-lab at 10 sps</th><th>Early hardware at 4 sps</th></tr></thead><tbody>
+      <tr><td>Vertical eye opening</td><td>0.991 normalized</td><td>0.1339 amplitude units from the worksheet cursor (0.0685 + 0.0654). Separate Eye Meter snapshot 0.6740 normalized.</td></tr>
+      <tr><td>Eye width</td><td>0.700 Tₛ</td><td>2.7556 µs from cursors (6.8315 − 4.0759), or 0.689 Tₛ at Tₛ = 4 µs. Separate meter snapshot 0.500 Tₛ.</td></tr>
+      <tr><td>Best sample phase</td><td>Plot aligned on the decision sample</td><td>Index 1 in the 0.6740 snapshot. Another snapshot at 58° gave index 0.</td></tr>
+      <tr><td>Spectral width at −20 dB</td><td>135 kHz ideal two-sided support (reference)</td><td>160 kHz as written on the worksheet, with no side convention indicated. The full span inferred from the early wide spectrum is much larger.</td></tr>
+      <tr><td>RX level, gain and carrier rotation</td><td>—</td><td>−23 dBFS, 44 dB, 55° in the worksheet. Separate capture of the controls shows 70 dB TX attenuation and 66° rotation.</td></tr>
+    </tbody></table></div>
+    <p>The 160 kHz entry is consistent in scale with a one-sided reading at 250 kBaud, for which the theoretical outer edge at α = 0.35 is 168.75 kHz from center. Since the worksheet gives no edge convention, we keep 160 kHz as logged. For a like-for-like bandwidth comparison we use the explicitly tagged 11-sps run in Part 4. The manual cursor height is an amplitude distance. The Eye Meter height is a dimensionless ratio, and the cursor width can fall between Eye Meter sample phases.</p>
+    <p>A 3.90 s early recording at gain 44 dB (02:34:05 in the filename) gives -23.17 dBFS RMS and a 326.4 kHz two-sided −20 dB width. Replaying it at the confirmed 4 sps with the nominal α = 0.35 and span = 11 gives 0.664 matched opening and 0.668 with the RX filter bypassed. The same-rate noise-free model gives 0.990 with the matched filter. The early capture carries no α or span tag. This sensitivity check uses the archived link defaults for those two parameters, and the capture is not treated as simultaneous with the worksheet and GUI snapshots.</p>
+    <div class="lab04-pair">
+      <figure class="figx"><img src="img/shots/baseline-eye.png" alt="Early GNU Radio eye diagram with 0.6740 normalized opening and 0.5 symbol width"><figcaption>Early matched eye. The two displayed symbol intervals span 8 µs.</figcaption></figure>
+      <figure class="figx"><img src="img/shots/phase-66-constellation.png" alt="BPSK constellation aligned close to the real axis after phase rotation"><figcaption>Received constellation after phase adjustment. The sample cloud lies near the real axis.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="task" id="filter">
+    <span class="kicker">Part 2 · Table 6</span>
+    <h2>Matched RRC against bypass at 4 sps</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>TX attenuation (dB)</th><th>RX level (dBFS)</th><th>Matched opening</th><th>Bypass opening</th></tr></thead><tbody>
+      <tr><td>70</td><td>See first-eye note</td><td>—</td><td>—</td></tr>
+      <tr><td>80</td><td>−33.00</td><td>0.6420</td><td>0.6298</td></tr>
+      <tr><td>89</td><td>−42.99</td><td>0.6013</td><td>0.5516</td></tr>
+      <tr><td>94</td><td>−55.13</td><td>0.1303</td><td>—</td></tr>
+      <tr><td>97</td><td>−56.83</td><td>0.0193</td><td>0.1081</td></tr>
+      <tr><td>99</td><td>−57.70</td><td>0.0060</td><td>0.0832</td></tr>
+    </tbody></table></div>
+    <p>RX levels come from the annotated table. Openings come from the corresponding GUI snapshots and can fluctuate from one 500-symbol block to the next. At 89 dB the matched eye was 0.050 wider vertically. At 97 and 99 dB both eyes are effectively closed. A gap selected from signs in a finite, noisy block can return a small positive reading even when useful decisions have vanished. The RX RMS level also approaches a floor near −58 dBFS, so it no longer tracks TX attenuation one-for-one.</p>
+    <p><b>Half-opening estimate.</b> Using only the paired sweep series and assuming local linearity between snapshots, the matched crossing is ≈90.1 dB (89–94 dB bracket), and bypass ≈89.9 dB (89–97 dB bracket). The apparent difference of about 0.1–0.2 dB is below the resolution of this sweep. The worksheet separately records <b>85 dB</b> for the matched half-opening. Another pair of screenshots shows a matched reading of <b>0.5023</b> with 75 dB RF attenuation and digital amplitude 0.05. Its digital amplitude is 20 dB below 0.5, equivalent to approximately 95 dB on the 0.5 reference scale under a linear TX model. We keep these observations separate because the settings and measurement instants differ.</p>
+    <p>At the actual 4 sps, the reference processing gain 10 log₁₀(sps) is <b>6.02 dB</b>. The earlier 100 kBaud model used 10 sps, for which the reference is 10 dB and the pre-lab AWGN run gave 9.46 dB of sampled SINR improvement. SINR and threshold movement can differ because eye height depends on ISI, phase, sampling grid, extrema and the decision criteria as well as noise. A matched attenuation sweep with identical digital drive, receiver gain, phase and run length would be needed to measure the difference cleanly.</p>
+    <div class="lab04-pair">
+      <figure class="figx"><img src="img/shots/att89-matched.png" alt="Eye diagram with matched RRC at 89 dB transmitter attenuation"><figcaption>89 dB, matched RRC. Opening 0.6013.</figcaption></figure>
+      <figure class="figx"><img src="img/shots/att89-bypass.png" alt="Eye diagram with receive filter bypassed at 89 dB transmitter attenuation"><figcaption>89 dB, bypass. Opening 0.5516.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="task" id="span">
+    <span class="kicker">Part 3 · Table 7</span>
+    <h2>Filter length, sample rate and the out-of-band floor</h2>
+    <div class="tbl-wrap"><table class="tbl small">
+      <thead><tr><th>Worksheet column / modeled span (symbols)</th><th>2</th><th>6</th><th>8</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td>Model taps per filter at 10 sps</td><td>21</td><td>61</td><td>81</td><td>121</td></tr>
+        <tr><td>Model total delay at 1 MS/s (µs)</td><td>20</td><td>60</td><td>80</td><td>120</td></tr>
+        <tr><td>α = 0.35 · opening, fixed-rate model</td><td>0.657</td><td>0.993</td><td>0.966</td><td>0.995</td></tr>
+        <tr><td>α = 0.35 · worksheet level at ±100 kHz (dB relative)</td><td>−35.07</td><td>−38.21</td><td>−36.78</td><td>−37.64</td></tr>
+        <tr><td>α = 0.2 · opening, fixed-rate model</td><td>0.568</td><td>0.838</td><td>0.928</td><td>0.982</td></tr>
+        <tr><td>α = 0.2 · worksheet level at ±100 kHz (dB relative)</td><td>−31.00</td><td>−31.65</td><td>−31.80</td><td>−30.51</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Actual hardware screenshot rate (sps)</th><th>2</th><th>6</th><th>8</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td>α = 0.35 · Eye Meter opening</td><td>0.307</td><td>0.784</td><td>0.837</td><td>0.887</td></tr>
+        <tr><td>α = 0.2 · Eye Meter opening</td><td>0.046</td><td>0.714</td><td>0.807</td><td>0.860</td></tr>
+      </tbody>
+    </table></div>
+    <p>The worksheet preserves the ±100 kHz readings under its printed span columns and notes 50 dB attenuation. The screenshot file names and the 4, 12, 16 and 24 µs two-symbol displays establish that the companion eye sweep changed <i>sps</i>. At 2 or 6 sps, ±100 kHz can even lie inside the wanted spectrum. We therefore cannot attribute the worksheet’s weak −31 to −38 dB trend solely to FIR truncation or extract a measured minimum span. At a fixed 10 sps, the rerun first reaches 0.9 at <b>7 symbols for α = 0.2</b> and <b>5 symbols for α = 0.35</b>, in agreement with the pre-lab. A narrower transition needs longer pulse tails. Individual sidelobes and 500-symbol eye estimates can be non-monotonic as the truncation boundary moves.</p>
+    <figure class="figx"><img class="l" src="img/report/span.png" alt="Fixed-rate simulated eye opening versus span, modeled and worksheet spectral levels, and hardware eye opening versus actual samples per symbol"><img class="d" src="img/report/span_dark.png" alt="" aria-hidden="true"><figcaption>Fixed-rate span model, worksheet spectral readings and hardware rate sweep. The right-hand plot uses samples per symbol on the horizontal axis.</figcaption></figure>
+    <figure class="figx"><img class="l" src="img/report/span-spectrum.png" alt="Fixed-rate transmitter spectrum with short and long RRC filters showing lower leakage for the longer filter"><img class="d" src="img/report/span-spectrum_dark.png" alt="" aria-hidden="true"><figcaption>Modeled TX spectra at fixed 100 kBaud and α = 0.35 for 2- and 12-symbol spans. The two vertical markers are ±100 kHz.</figcaption></figure>
+    <p class="no-print">Compare the <a href="img/shots/sps02-a035-spectrum.png">2-sps screenshot</a> and the <a href="img/shots/a035-spectrum.png">11-sps screenshot</a> at α = 0.35. The wider spectrum at 2 sps reflects its higher symbol rate. The model above holds the rate fixed to isolate filter span.</p>
+  </section>
+
+  <section class="task" id="rolloff">
+    <span class="kicker">Part 4 · Table 8</span>
+    <h2>Roll-off changes bandwidth, eye width and TX headroom</h2>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr>
+      <th>α</th><th>Theory at 90.909 kBaud (kHz)</th><th>−20 dB GUI / replay (kHz)</th><th>99% I/Q (kHz)</th><th>TX PAPR live / model (dB)</th><th>Opening live / replay</th><th>Width live / replay (Tₛ)</th>
+      </tr></thead><tbody>
+      <tr><td>0.20</td><td>109.1</td><td>106 / 107.7</td><td>97.2</td><td>5.531 / 5.532</td><td>0.828 / 0.836</td><td>0.545 / 0.545</td></tr>
+      <tr><td>0.35</td><td>122.7</td><td>120 / 118.6</td><td>105.9</td><td>3.975 / 3.976</td><td>0.870 / 0.867</td><td>0.636 / 0.636</td></tr>
+      <tr><td>0.50</td><td>136.4</td><td>131 / 130.0</td><td>115.0</td><td>3.295 / 3.295</td><td>0.888 / 0.896</td><td>0.727 / 0.727</td></tr>
+      <tr><td>1.00</td><td>181.8</td><td>168 / 169.3</td><td>148.6</td><td>3.623 / 3.623</td><td>0.953 / 0.947</td><td>0.909 / 0.909</td></tr>
+    </tbody></table></div>
+    <p>All four captures use 30 dB RX gain and last at least 2.03 seconds. Table 8’s printed headings assume 100 kBaud, so the theory column here uses the actual 1 MHz/11 symbol rate. The replay integrates the centered, two-sided Welch PSD between the 0.5% and 99.5% cumulative points. We used 8192-sample Hann segments, 50% overlap (122 Hz bins), and also checked a constant noise floor estimated between 160 and 400 kHz on both sides. Subtracting that floor moved these 99% widths by less than 0.03 kHz. The −20 dB width comes from interpolated crossings of a nine-bin averaged PSD, so it can differ slightly from the live display cursor. The capture inventory below identifies each source file.</p>
+    <p>Ideal constant-amplitude rectangular BPSK has 0 dB TX PAPR. With RRC shaping, adjacent symbol tails can add in phase and produce peaks. The live TX meter is the source of the reported PAPR. The GNU Radio tap model independently computes the same ratio with 100,000-sample windows. At α = 0.50, the meter’s 3.295 dB is only 0.295 dB above a 3 dB linear-headroom limit. At α = 0.20 the excess is 2.531 dB. The small rebound at α = 1 is visible in both series.</p>
+    <figure class="figx"><img class="l" src="img/report/spectrum.png" alt="Welch power spectra for roll-offs 0.2, 0.35, 0.5 and 1 from raw recordings"><img class="d" src="img/report/spectrum_dark.png" alt="" aria-hidden="true"><figcaption>Four received spectra from the raw captures. Frequency is relative to the 434 MHz carrier.</figcaption></figure>
+    <figure class="figx"><img class="l" src="img/report/rolloff.png" alt="Bandwidth and PAPR against roll-off showing alternative width definitions and 3 dB TX headroom"><img class="d" src="img/report/rolloff_dark.png" alt="" aria-hidden="true"><figcaption>Theoretical support, observed −20 dB bandwidth, integrated occupied bandwidth and PAPR. The two 99% estimates nearly overlap.</figcaption></figure>
+  </section>
+
+  <section class="task" id="replay">
+    <span class="kicker">Offline analysis</span>
+    <h2>Rebuild an eye directly from recorded I/Q</h2>
+    <p>Read the interleaved little-endian float32 I and Q pairs, remove DC over the replay window, and estimate the BPSK axis as ½ arg(mean(z²)). This axis is defined modulo 180°. Rotate the data to the real axis, apply the actual GNU Radio RRC tap design with gain 1, discard the startup transient, and find the best sample phase from the Eye Meter. Overlay successive two-symbol traces on the real component. For the α = 0.35 capture the fitted axis angle was 16.15°, the matched opening was 0.867 (10th–90th block percentiles 0.845–0.873), and the width was 7/11 Tₛ. The phase and sample index are relative to the captured window. A different first sample changes the index. GNU Radio makes the requested tap count odd, yielding 123 taps and 61 samples of group delay per FIR for span 11 at 11 sps.</p>
+    <figure class="figx"><img class="l" src="img/report/replayed-eye.png" alt="Reconstructed two-symbol eyes from the same raw BPSK capture without and with the matched filter"><img class="d" src="img/report/replayed-eye_dark.png" alt="" aria-hidden="true"><figcaption>Same α = 0.35 capture, aligned to each path’s decision samples, with 160 two-symbol traces per panel.</figcaption></figure>
+    <figure class="figx"><img class="l" src="img/report/eye-comparison.png" alt="Live, replayed and simulated opening by roll-off, and live matched versus bypass openings by attenuation"><img class="d" src="img/report/eye-comparison_dark.png" alt="" aria-hidden="true"><figcaption>Left: roll-off comparison at 11 sps. Right: early attenuation sweep at 4 sps. These are separate runs.</figcaption></figure>
+  </section>
+
+  <section class="task no-print" id="eye-model">
+    <span class="kicker">Interactive simulation</span>
+    <h2>Explore the matched-filter eye</h2>
+    <p>Change α or the FIR span at a fixed 100 kBaud and 10 samples per symbol. The traces and Eye Meter values come from the noise-free GNU Radio tap model.</p>
+    <div class="eye-controls">
+      <label>Roll-off α <select id="eye-alpha" disabled><option value="0.2">0.20</option><option value="0.35" selected>0.35</option><option value="0.5">0.50</option><option value="1">1.00</option></select></label>
+      <label>Filter span <select id="eye-span" disabled><option>2</option><option>4</option><option>6</option><option>8</option><option selected>11</option><option>12</option></select></label>
+      <output id="eye-reading" aria-live="polite">Loading the simulation…</output>
+    </div>
+    <canvas id="eye-canvas" class="eye-canvas" role="img" aria-label="Simulated two-symbol BPSK eye">The numerical opening and width are displayed above.</canvas>
+  </section>
+
+  <section class="task" id="questions">
+    <span class="kicker">Questions 1–9</span>
+    <h2>Answers to the lab manual</h2>
+    <h3 class="lab04-question">1 · Where does the phase rotation come from, and why is it stable?</h3>
+    <p>The phase includes the cable’s propagation phase at 434 MHz, analog TX/RX paths and mixer/LO phase. The cabled link was stationary and the TX and RX synthesizers used the same reference, keeping the residual carrier-frequency offset small enough for a nearly fixed BPSK axis within a capture. Retuning can change the phase. Two free-running radios have a relative LO offset and phase noise, so the line rotates with time and accumulates into arcs or a ring on persistence. The fixed real-axis projection then shrinks, crosses zero and inverts. The eye smears unless carrier recovery tracks the rotation. Independent sample clocks can also make the decision phase drift.</p>
+    <h3 class="lab04-question">2 · Why did the eye stay stable without timing recovery?</h3>
+    <p>TX and RX shared the sample-rate reference and the TX interpolator emitted an integer number of samples per symbol. Thus framing the stream every <i>sps</i> samples stayed coherent over short records. The best index is the delay modulo one symbol relative to the data or display window, including filter delays and the start offset. Index 1 at 4 sps means that, in that window, the meter chose the second sample on a 1 µs grid. It cannot provide absolute cable delay. A fractional-sample timing offset places every available sample away from the widest point and increases residual ISI. Interpolation and timing recovery can recover part of that loss.</p>
+    <h3 class="lab04-question">3 · Why is the bypass eye worse at strong and weak signal levels?</h3>
+    <p>At high SNR, removing RX RRC leaves one RRC pulse. It does not generally have zero crossings at every neighboring symbol decision, so deterministic ISI dominates. With both RRCs the composite RC response approximates the Nyquist pulse. At low SNR, bypass also passes more out-of-band noise to the sampler. The matched filter correlates with the transmitted pulse and produces the maximum decision-time SNR under white noise. Noise dominates the observed collapse at high attenuation.</p>
+    <h3 class="lab04-question">4 · How does the half-opening separation compare with 10 log₁₀(sps)?</h3>
+    <p>The coarse screenshot series gives ≈90.1 dB matched versus ≈89.9 dB bypass, with overlapping 89–94 and 89–97 dB brackets. The resulting apparent ≈0.15 dB is unresolved and does not establish a hardware gain. The theoretical scale for the early run is 6.02 dB at 4 sps. The reference models ideal noise-band reduction, whereas an eye-opening threshold responds to ISI, receive bandwidth, residual timing and phase, TX amplitude and the worst samples in a finite block. The independent ≈0.5 snapshot used a different digital amplitude and cannot be substituted into the first sweep.</p>
+    <h3 class="lab04-question">5 · What is the smallest span with an opening of at least 0.9?</h3>
+    <p>In the controlled 100 kBaud rerun it is 7 symbols (71 taps) at α = 0.20 and 5 symbols (51 taps) at α = 0.35. The openings at those spans were 0.909 and 0.961. The next shorter spans gave 0.838 and 0.871. A smaller α sharpens the frequency-domain transition, which gives longer time-domain tails and more residual ISI at a fixed truncation. The physical run’s screenshots establish a rate sweep, so these minima are simulation results.</p>
+    <h3 class="lab04-question">6 · What does a longer filter cost?</h3>
+    <p>At 10 sps and 1 MS/s, increasing span from 4 to 12 raises each FIR from 41 to 121 taps. Group delay rises from 20 to 60 µs per filter and from 40 to 120 µs for TX and RX together. For a direct full-rate RX FIR, work grows from roughly 41 to 121 million complex-by-real tap MACs per second. The polyphase interpolating transmitter evaluates roughly 4.1 to 12.1 million such MACs per second at 100 kBaud, ignoring padding. The actual runtime also depends on the GNU Radio SIMD implementation and scheduler.</p>
+    <h3 class="lab04-question">7 · Why does a small α tend to increase PAPR, and what happens with 3 dB headroom?</h3>
+    <p>Longer pulse tails overlap more symbols. Some sequences add several tails constructively, increasing instantaneous power while the average stays much lower. All four measured peak ratios exceed 3 dB. The relative overages for α = 0.2, 0.35, 0.5 and 1 are 2.531, 0.975, 0.295 and 0.623 dB. Therefore α = 0.2 has the greatest risk with that headroom. Compression or clipping creates spectral regrowth in the skirts, along with distortion and increased decision error. This lab did not sweep the PA operating point to confirm clipping.</p>
+    <h3 class="lab04-question">8 · Which roll-off gives the widest eye?</h3>
+    <p>α = 1 gives 10/11 Tₛ ≈ 0.909 in both the live meter and replay. α = 0.2 provides 6/11 Tₛ ≈ 0.545. A wider opening in time leaves more room for timing jitter and sampling-phase error. The measured difference is four 1-µs steps on the 11-sps grid; the trade-off is an extra 51.4 kHz of measured 99% occupied bandwidth.</p>
+    <h3 class="lab04-question">9 · Why is 99% occupied bandwidth smaller than (1 + α)Rₛ?</h3>
+    <p>(1 + α)Rₛ describes the full two-sided support of the ideal RRC-shaped TX power spectrum. The occupied-power integral discards 0.5% from each edge, where the raised-cosine taper has low power. A larger α spreads the taper over a wider interval, so discarding the same power can omit more bandwidth. Here the actual-rate theoretical widths are 109.1, 122.7, 136.4 and 181.8 kHz, and the measured gaps are 11.9, 16.9, 21.4 and 33.2 kHz. A −20 dB cursor instead measures a level crossing. It is a different bandwidth definition.</p>
+  </section>
+
+  <section class="task" id="pred">
+    <span class="kicker">Synthesis</span>
+    <h2>Pre-lab predictions against the session</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Pre-lab design</th><th>Measurement or checked replay</th></tr></thead><tbody>
+      <tr><td>Occupied BW, α = 0.2 / 0.35 / 0.5</td><td>107 / 116 / 127 kHz at 100 kBaud</td><td>97.2 / 105.9 / 115.0 kHz at 90.909 kBaud. Scaling the predictions by 10/11 gives 97.3 / 105.5 / 115.5 kHz.</td></tr>
+      <tr><td>Matched eye, α = 0.35, span 11</td><td>0.991; width 0.700 Tₛ</td><td>0.870 live and 0.867 replay at 11 sps. Both widths are 0.636 Tₛ.</td></tr>
+      <tr><td>Eye with the RX filter bypassed</td><td>0.693 at α = 0.35</td><td>0.685 in a strong-signal early GUI snapshot at 4 sps.</td></tr>
+      <tr><td>Shortening span at α = 0.35</td><td>0.649 and 0.872 at spans 2 and 4</td><td>0.657 and 0.871 in the fixed-rate rerun. Companion hardware captures changed sps.</td></tr>
+      <tr><td>Which roll-off has higher PAPR?</td><td>α = 0.20, 5.6 vs 3.3 dB at α = 0.50</td><td>5.531 vs 3.295 dB at 11 sps.</td></tr>
+      <tr><td>Total FIR delay, span 11</td><td>110 µs at 10 sps</td><td>122 µs from the actual 123-tap pair at 11 sps. No separate absolute delay measurement.</td></tr>
+      <tr><td>RX power under initial settings</td><td>−69.5 dBm and ≈−31.5 dBFS at gain 30 dB</td><td>Early worksheet −23 dBFS at gain 44 dB. Input dBm cannot be recovered from this reading without the calibration for that gain and setup.</td></tr>
+      <tr><td>Design for the team roll-off</td><td>Opening of 0.9 at minimum span 7 (α = 0.2) or 5 (α = 0.35)</td><td>Both minima reproduced at fixed 10 sps. For a tighter channel use α = 0.2 with more taps. For greater timing margin and less TX headroom use α = 0.5, if ≈115 kHz of occupied bandwidth fits.</td></tr>
+    </tbody></table></div>
+    <h3>What we would change next time</h3>
+    <p>Save α, sps, span, TX attenuation, amplitude and filter selection in a sidecar for each recording. Give the GRC sliders separate, accurate labels and restart the Eye Meter when changing sps so its scheduler decimation matches the new block size. For the closure measurement, interleave matched and bypass readings from the same saved input, sample in 1 dB steps around the crossing, and keep the phase, gain and digital amplitude fixed. A fixed-sps short/long span sweep would give a direct hardware test of the simulated design minimum.</p>
+  </section>
+
+  <section class="task" id="files">
+    <span class="kicker">Reproducibility</span>
+    <h2>Data, flowgraphs and analysis code</h2>
+    <ul class="bul">
+      <li><a href="../labs/lab-04/files/session/lab04_link.grc">Session link flowgraph</a> · <a href="../labs/lab-04/files/lab04_link.grc">Pre-lab link flowgraph</a> · <a href="../labs/lab-04/files/lab04_sim.grc">Offline simulation</a> · <a href="../labs/lab-04/files/lab04_sim_2.grc">Second simulation</a>.</li>
+      <li><a href="../labs/lab-04/files/lab04_report_analysis.py">Offline Python analysis</a> · <a href="../labs/lab-04/files/lab04_measurements.json">Transcribed measurements</a> · <a href="../labs/lab-04/files/report-data.json">Computed results and SHA-256 hashes</a> · <a href="prelab.html">Pre-lab derivations</a>.</li>
+      <li>Sources: the annotated Experiment 4 handout (Tables 5–8, pages 6–9), GNU Radio session screenshots, the session flowgraphs, the 6 December capture files and the two earlier recordings included with the session archive.</li>
+    </ul>
+    <p>With GNU Radio 3.10, NumPy, SciPy and Matplotlib installed, put the Python script and measurements JSON together and run <code>python lab04_report_analysis.py raw results</code>. The script opens the raw recordings in read-only mode and needs no Pluto connection.</p>
+    <h3>Original captures</h3>
+    <p>11 files, 284.1 MB total. The recorder stored little-endian complex float32 at 1 MS/s. RX gain is in the file name. Settings without an independent tag or a session note are left unspecified.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th>Original file</th><th>Duration (s)</th><th>RX gain (dB)</th><th>RMS (dBFS)</th><th>Settings</th></tr></thead><tbody>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_14.0_20261125T154623.cf32" download>Team-00_lab05_434000000_1000000_14.0_20261125T154623.cf32</a></td><td>5.000</td><td>14</td><td>-23.32</td><td>Earlier recording; setup untagged</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_19.0_20261127T095159.cf32" download>Team-00_lab05_434000000_1000000_19.0_20261127T095159.cf32</a></td><td>5.000</td><td>19</td><td>-19.98</td><td>Earlier recording; setup untagged</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_25.0_20261206T021914.cf32" download>Team-00_lab05_434000000_1000000_25.0_20261206T021914.cf32</a></td><td>5.000</td><td>25</td><td>-23.25</td><td>Early session; 4 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_44.0_20261206T023405.cf32" download>Team-00_lab05_434000000_1000000_44.0_20261206T023405.cf32</a></td><td>3.899</td><td>44</td><td>-23.17</td><td>Early session; 4 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_44.0_20261206T024031.cf32" download>Team-00_lab05_434000000_1000000_44.0_20261206T024031.cf32</a></td><td>2.195</td><td>44</td><td>-51.34</td><td>Early session; 4 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_44.0_20261206T024156.cf32" download>Team-00_lab05_434000000_1000000_44.0_20261206T024156.cf32</a></td><td>4.227</td><td>44</td><td>-57.72</td><td>Early session; 4 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_44.0_20261206T024424.cf32" download>Team-00_lab05_434000000_1000000_44.0_20261206T024424.cf32</a></td><td>0.721</td><td>44</td><td>-57.72</td><td>Early session; 4 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_30.0_20261206T032834-sps%3D11%2Calpha%3D0.35.cf32" download>Team-00_lab05_434000000_1000000_30.0_20261206T032834-sps=11,alpha=0.35.cf32</a></td><td>2.327</td><td>30</td><td>-19.80</td><td>α = 0.35; 11 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_30.0_20261206T033547-sps11%2Calpha0.5.cf32" download>Team-00_lab05_434000000_1000000_30.0_20261206T033547-sps11,alpha0.5.cf32</a></td><td>2.032</td><td>30</td><td>-19.74</td><td>α = 0.5; 11 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_30.0_20261206T033626sps%3D11%2Calpha%3D1.cf32" download>Team-00_lab05_434000000_1000000_30.0_20261206T033626sps=11,alpha=1.cf32</a></td><td>2.327</td><td>30</td><td>-19.77</td><td>α = 1; 11 sps</td></tr>
+      <tr><td class="lab04-capture"><a href="../labs/lab-04/files/raw/Team-00_lab05_434000000_1000000_30.0_20261206T033657alpha%3D0.2%2Csps%3D11.cf32" download>Team-00_lab05_434000000_1000000_30.0_20261206T033657alpha=0.2,sps=11.cf32</a></td><td>2.785</td><td>30</td><td>-19.73</td><td>α = 0.2; 11 sps</td></tr>
+    </tbody></table></div>
+    <details class="no-print"><summary>Open the complete screenshot index (35 images)</summary>
+      <ul class="bul">
+        <li><a href="img/shots/a020-eye.png">a020 eye</a></li>
+        <li><a href="img/shots/a020-spectrum.png">a020 spectrum</a></li>
+        <li><a href="img/shots/a035-eye.png">a035 eye</a></li>
+        <li><a href="img/shots/a035-spectrum.png">a035 spectrum</a></li>
+        <li><a href="img/shots/a050-eye.png">a050 eye</a></li>
+        <li><a href="img/shots/a050-spectrum.png">a050 spectrum</a></li>
+        <li><a href="img/shots/a100-eye.png">a100 eye</a></li>
+        <li><a href="img/shots/a100-spectrum.png">a100 spectrum</a></li>
+        <li><a href="img/shots/att80-bypass.png">att80 bypass</a></li>
+        <li><a href="img/shots/att80-matched.png">att80 matched</a></li>
+        <li><a href="img/shots/att89-bypass.png">att89 bypass</a></li>
+        <li><a href="img/shots/att89-matched.png">att89 matched</a></li>
+        <li><a href="img/shots/att94-matched.png">att94 matched</a></li>
+        <li><a href="img/shots/att97-bypass.png">att97 bypass</a></li>
+        <li><a href="img/shots/att97-matched.png">att97 matched</a></li>
+        <li><a href="img/shots/att99-bypass.png">att99 bypass</a></li>
+        <li><a href="img/shots/att99-matched.png">att99 matched</a></li>
+        <li><a href="img/shots/att99-spectrum.png">att99 spectrum</a></li>
+        <li><a href="img/shots/baseline-bypass.png">baseline bypass</a></li>
+        <li><a href="img/shots/baseline-controls.png">baseline controls</a></li>
+        <li><a href="img/shots/baseline-eye.png">baseline eye</a></li>
+        <li><a href="img/shots/phase-58-eye.png">phase 58 eye</a></li>
+        <li><a href="img/shots/phase-66-constellation.png">phase 66 constellation</a></li>
+        <li><a href="img/shots/sps02-a020-spectrum.png">sps02 a020 spectrum</a></li>
+        <li><a href="img/shots/sps02-a020.png">sps02 a020</a></li>
+        <li><a href="img/shots/sps02-a035-spectrum.png">sps02 a035 spectrum</a></li>
+        <li><a href="img/shots/sps02-a035.png">sps02 a035</a></li>
+        <li><a href="img/shots/sps06-a020.png">sps06 a020</a></li>
+        <li><a href="img/shots/sps06-a035.png">sps06 a035</a></li>
+        <li><a href="img/shots/sps08-a020.png">sps08 a020</a></li>
+        <li><a href="img/shots/sps08-a035.png">sps08 a035</a></li>
+        <li><a href="img/shots/sps12-a020.png">sps12 a020</a></li>
+        <li><a href="img/shots/sps12-a035.png">sps12 a035</a></li>
+        <li><a href="img/shots/threshold-controls.png">threshold controls</a></li>
+        <li><a href="img/shots/threshold-eye.png">threshold eye</a></li>
+      </ul>
+    </details>
+  </section>
+
+  </div>
+</main>
+<footer><div class="container"><p><a href="../#lab-04">← SDR Lab</a> · <a href="prelab.html">Lab 04 pre-lab</a></p></div></footer>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/sdr-scope.js"></script>
+<script src="eye-model.js"></script>
+</body>
+</html>

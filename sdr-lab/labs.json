@@ -147,9 +147,9 @@
       "number": 4,
       "title": "Pulse Shaping and Matched Filter",
       "date": "2026-12-06",
-      "status": "in-progress",
-      "page": "lab-04/prelab.html",
-      "pageLabel": "Open the pre-lab report →",
+      "status": "done",
+      "page": "lab-04/report.html",
+      "pageLabel": "Open the lab report →",
       "pages": [
         {
           "href": "lab-04/prelab.html",
@@ -158,28 +158,28 @@
       ],
       "highlights": [
         {
-          "k": "B (α = 0.2 / 0.35 / 0.5)",
-          "v": "120 / 135 / 150 kHz"
+          "k": "99% bandwidth (α = 0.2 → 1)",
+          "v": "97.2–148.6 kHz"
         },
         {
-          "k": "Eye opening, MF / no RX filter",
-          "v": "0.991 / 0.693"
+          "k": "Live eye width (α = 0.2 → 1)",
+          "v": "0.545–0.909 Tₛ"
         },
         {
-          "k": "MF gain @ Es/N0 10 dB",
-          "v": "13.0 vs 3.6 dB"
+          "k": "TX PAPR (α = 0.2 / 0.5)",
+          "v": "5.53 / 3.30 dB"
         },
         {
-          "k": "PAPR α = 0.2 / 0.5",
-          "v": "5.6 / 3.3 dB"
+          "k": "Original I/Q recordings",
+          "v": "11 captures"
         }
       ],
-      "summary": "Pre-lab for pulse shaping with root-raised-cosine filters at 100 kBaud (1 MS/s, 10 samples per symbol): Nyquist criterion, bandwidth and spectral efficiency against roll-off, matched-filter proof, eye opening against roll-off and filter length, PAPR, all simulated with the GNU Radio blocks of the session flowgraph.",
+      "summary": "Cabled BPSK with ADALM-Pluto and GNU Radio: phase alignment, live eyes with and without matched filtering, controlled span simulation, and bandwidth and PAPR against roll-off. The report rebuilds eyes and power spectra from the original I/Q captures.",
       "tasks": [
-        "One-page summary and seven theory questions (Nyquist, bandwidth, matched filter, eye, RC vs RRC, roll-off from a spectrum, best α)",
-        "Design table: 111 taps / 55 µs per filter (span 11), TX Gain = sps, RX Gain 1 → 0.993, P_rx ≈ −69.5 dBm",
-        "GNU Radio simulation: single and three RC pulses (zeros at nTs to 1e-4), decisions, spectra, eyes, opening vs α and span, PAPR, MF gain",
-        "Prediction table, shortest filter for opening 0.9 for every α, three likely mistakes"
+        "Early 4-sps hardware run: first eye, phase alignment and matched filter versus bypass",
+        "Rate and roll-off sweeps, controlled span model at 10 sps and four raw I/Q replays at 11 sps",
+        "Tables 5–8, answers to all nine questions and prediction versus measurement",
+        "Downloadable PDF, raw captures, flowgraphs and reproducible Python analysis"
       ]
     }
   ]
