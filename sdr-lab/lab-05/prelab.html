@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 5 Pre-lab, Session 1 — ASK, BPSK and QPSK Links</title>
+  <meta name="description" content="SDR Lab 5 pre-lab, session 1: coherent and envelope ASK, BPSK, BER, link and noise design, and BPSK and QPSK constellation simulations with GNU Radio.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7bdc'/%3E%3Cpath d='M4 17c3-8 5-8 8 0s5 8 8 0 5-8 8 0' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/sdr-theme.css">
+  <style>
+    .eq { font-family: var(--mono); font-size: .9rem; background: var(--bg-soft); padding: 8px 12px; border-radius: 8px; display: inline-block; margin: 4px 0; }
+    .fig { margin: 10px 0 18px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .fig img { width: 100%; height: auto; }
+    .fig figcaption { color: #5a6476; font-size: .84rem; padding: 6px 4px 0; }
+    .task { border-top: 1px solid var(--border); padding-top: 40px; margin-top: 40px; }
+    .task h2 { margin-bottom: 14px; }
+    .pdf-link { margin-left: 8px; }
+    .stage { margin: 0 0 8px; }
+    @media print {
+      :root { --bg: #fff; --bg-elev: #fff; --bg-soft: #f2f4f7; --text: #111; --text-dim: #444; --border: #ccc; }
+      .nav, footer, .page-head canvas, .no-print { display: none !important; }
+      body { font-size: 10.5pt; }
+      .page-head { padding: 0 0 12px; }
+      .task { page-break-before: auto; margin-top: 18px; padding-top: 14px; }
+      .fig, table, .eq { break-inside: avoid; }
+      .task-heading { break-inside: avoid; break-after: avoid; }
+      h2, h3 { break-after: avoid; }
+      .lab-page { line-height: 1.56; }
+      #setup { break-inside: avoid; }
+      .task p, li { orphans: 2; widows: 2; }
+      a { color: inherit; text-decoration: none; }
+      .container { max-width: none; padding: 0; }
+    }
+    @page {
+      size: A4;
+      margin: 16mm 14mm;
+      @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; color: #5a6476; }
+    }
+  </style>
+</head>
+<body class="sdr">
+
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="../../"><span class="brand-mark">MK</span> M. A. Khoshkam</a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links">
+      <a href="../../">Home</a>
+      <a class="pill" href="../#lab-05">SDR Lab</a>
+      <a href="#t2">Theory</a>
+      <a href="#t3">Design</a>
+      <a href="#t4">Simulation</a>
+      <a href="#files">Files</a>
+      <a href="prelab.pdf">PDF</a>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head scope strip">
+    <canvas data-scope data-fc="434" data-span="1" aria-hidden="true"></canvas>
+    <div class="container">
+      <a class="eyebrow" href="../#lab-05">← SDR Lab · Lab 05 · Pre-lab report</a>
+      <h1>ASK, BPSK and QPSK Links</h1>
+      <div class="course-meta">
+        <span><b>Team SDR:</b> Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+        <span><b>Course:</b> Software-Defined Radio Laboratory, Sharif University of Technology (Experiment 5, pre-lab for session 1)</span>
+        <span><b>Simulations:</b> GNU Radio 3.10.12.0 (radioconda), plus a seeded AWGN bit-error simulation in Python</span>
+        <span class="no-print"><a class="btn pdf-link" href="prelab.pdf">Download PDF</a></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container lab-page">
+
+  <section class="task" id="t1">
+    <div class="task-heading">
+      <span class="kicker">Task 1</span>
+      <h2>One-page summary</h2>
+    </div>
+    <p class="stage"><b>Signal space.</b> In binary on-off ASK (OOK), a zero sends no pulse and a one sends a pulse of amplitude <i>A</i>, so the decision points are 0 and <i>A</i>. BPSK sends −<i>A</i> or +<i>A</i>, representing phases separated by 180°. Each modulation carries one bit per symbol. With equally likely bits and equal average bit energy, BPSK uses the two opposite points of a diameter, while OOK spends all its energy on the ones.</p>
+    <p class="stage"><b>Receiver.</b> Both coherent receivers use a matched filter and sample at the symbol centers. After phase alignment, each takes the in-phase sample. OOK compares it with the midpoint of the two received levels, and BPSK takes its sign. An OOK envelope detector compares the magnitude of the complex sample with a positive threshold. It works with unknown carrier phase. Its threshold depends on the received level and noise power. BPSK still needs phase alignment, and a 180° ambiguity may be resolved with differential coding or a known preamble.</p>
+    <p class="stage"><b>Noise.</b> In AWGN and at a fixed average <i>E</i><sub>b</sub>/<i>N</i><sub>0</sub>, BPSK has √2 times the distance between decision points of coherent OOK. For the same error probability it therefore requires 3.01 dB less <i>E</i><sub>b</sub>/<i>N</i><sub>0</sub>. At 10 dB the predicted bit-error probabilities are 3.87 × 10<sup>−6</sup> for BPSK, 7.83 × 10<sup>−4</sup> for coherent OOK, and 1.91 × 10<sup>−3</sup> for OOK with an optimal envelope threshold.</p>
+  </section>
+
+  <section class="task" id="t2">
+    <div class="task-heading">
+      <span class="kicker">Task 2</span>
+      <h2>Theory questions</h2>
+    </div>
+
+    <h3 class="sub-h" id="q1">2.1 Symbol error probability and BER curves</h3>
+    <p>Assume equiprobable bits, a unit-energy pulse, correct symbol timing and AWGN, with noise variance <i>N</i><sub>0</sub>/2 per real dimension after projection onto the pulse. Write γ = <i>E</i><sub>b</sub>/<i>N</i><sub>0</sub> and <i>Q</i>(x) = ½ erfc(x/√2). Each symbol carries one bit, so <i>P</i><sub>s</sub> = <i>P</i><sub>b</sub> for both binary modulations.</p>
+    <ul class="bul">
+      <li><b>Coherent BPSK.</b> The observations have means ±√<i>E</i><sub>b</sub> and a decision boundary at zero. Each conditional error crosses a distance √<i>E</i><sub>b</sub>, giving <i>P</i><sub>b</sub> = <i>Q</i>(√(2γ)).</li>
+      <li><b>Coherent OOK.</b> The means are 0 and <i>A</i> = √(2<i>E</i><sub>b</sub>) because only half the symbols carry energy. The midpoint is <i>A</i>/2. Both conditional tails give <i>P</i><sub>b</sub> = <i>Q</i>(√γ).</li>
+      <li><b>Envelope OOK.</b> Let <i>r</i> = |<i>z</i>| be the magnitude of the complex matched-filter output. Its distribution is Rayleigh for a zero and Rician for a one. With equal priors the optimal threshold <i>t</i> solves <i>I</i><sub>0</sub>(2<i>At</i>/<i>N</i><sub>0</sub>) = exp(<i>A</i>²/<i>N</i><sub>0</sub>), where <i>I</i><sub>0</sub> is the modified Bessel function. The false-alarm probability is exp(−<i>t</i>²/<i>N</i><sub>0</sub>). The miss probability is the noncentral χ² CDF at 2<i>t</i>²/<i>N</i><sub>0</sub>, with two degrees of freedom and noncentrality 4γ. The BER is half their sum. The curve uses these two tails, refining the handout’s approximation ½ exp(−γ/2).</li>
+    </ul>
+    <figure class="fig"><img src="img/ber.png" alt="Semilog BER versus Eb/N0 from 0 to 14 dB for coherent BPSK, coherent OOK and envelope OOK, with simulated points"><figcaption><b>Fig. 1.</b> Theory lines and symbol-domain AWGN simulation (open circles, 8 million bits per scheme and SNR). At 10 dB we counted 34, 6,168 and 15,078 errors for BPSK, coherent OOK and envelope OOK respectively. The 10 dB BPSK point is based on 34 errors and has comparatively high counting uncertainty.</figcaption></figure>
+
+    <h3 class="sub-h" id="q2">2.2 Distance and the 3 dB gap</h3>
+    <p>At the same average <i>E</i><sub>b</sub>, the BPSK point spacing is 2√<i>E</i><sub>b</sub>, and the OOK spacing is √(2<i>E</i><sub>b</sub>). Both receivers put the boundary halfway between the points. The squared distance to that boundary is twice as large for BPSK, so OOK requires twice the bit energy for the same <i>Q</i>-function argument. The gap is 10 log<sub>10</sub> 2 = <b>3.01 dB</b>.</p>
+
+    <h3 class="sub-h" id="q3">2.3 Fixed ASK threshold after a 3 dB drop</h3>
+    <p>With equal priors and identical noise variances, the optimum coherent threshold is <i>A</i>/2. Take 10 dB as the nominal <i>E</i><sub>b</sub>/<i>N</i><sub>0</sub> before the drop and hold noise and threshold fixed. The new on level is <i>gA</i>, with <i>g</i> = 10<sup>−3/20</sup> = 0.70795. The false-alarm tail stays at <i>Q</i>(√10) = 0.000783, while the miss tail grows to <i>Q</i>((2<i>g</i> − 1)√10) = 0.09423. Thus the average error probability is <b>0.04750 (4.75%)</b>. In BPSK a positive gain scales its two levels symmetrically and their midpoint remains zero. Lower signal power still increases BER through the loss of SNR.</p>
+
+    <h3 class="sub-h" id="q4">2.4 Differential coding and phase inversion</h3>
+    <p>Starting at <i>d</i><sub>0</sub> = 0, apply <i>d</i><sub>k</sub> = <i>d</i><sub>k−1</sub> ⊕ <i>b</i><sub>k</sub>. Decode with <i>b̂</i><sub>k</sub> = <i>d̂</i><sub>k</sub> ⊕ <i>d̂</i><sub>k−1</sub>.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sequence</th><th>Initial state</th><th>Bits 1–7</th></tr></thead><tbody>
+      <tr><td>Input <i>b</i><sub>k</sub></td><td>—</td><td class="mono">1 0 1 1 0 0 1</td></tr>
+      <tr><td>Encoded <i>d</i><sub>k</sub></td><td>0</td><td class="mono">1 1 0 1 1 1 0</td></tr>
+      <tr><td>Inverted encoded stream</td><td>1</td><td class="mono">0 0 1 0 0 0 1</td></tr>
+      <tr><td>Decoded inverted stream</td><td>—</td><td class="mono">1 0 1 1 0 0 1</td></tr>
+      <tr><td>Decoded if only <i>d</i><sub>3</sub> flips</td><td>—</td><td class="mono">1 0 <b>0 0</b> 0 0 1</td></tr>
+    </tbody></table></div>
+    <p>Under a constant phase inversion, the two extra XORs with 1 cancel. The first decoded bit needs the previous received reference symbol, which is also inverted. With a fixed local initialization, the first decision can be wrong. An isolated error in <i>d</i><sub>j</sub> appears in decisions <i>j</i> and <i>j</i> + 1 when that next decision exists.</p>
+
+    <h3 class="sub-h" id="q5">2.5 Cable-link budget</h3>
+    <p>With negligible cable loss and the specified +7 dBm full-amplitude reference, a digital scale of 0.5 adds 20 log<sub>10</sub>(0.5) = −6.02 dB. After 70 dB transmitter attenuation the predicted receiver input is <b>−69.02 dBm</b>. At 290 K the receiver noise estimate is −174 + 10 log<sub>10</sub>(135,000) + 6 = <b>−116.70 dBm</b>, giving an in-band SNR of <b>47.68 dB</b>. This budget predicts negligible AWGN-induced errors over practical runs. Controlled digital noise brings the BER into a countable range and lets us sweep <i>E</i><sub>b</sub>/<i>N</i><sub>0</sub> without changing the RF link.</p>
+
+    <h3 class="sub-h" id="q6">2.6 Descrambler error propagation</h3>
+    <p>For the stated relation <i>y</i><sub>k</sub> = <i>x</i><sub>k</sub> ⊕ <i>x</i><sub>k−14</sub> ⊕ <i>x</i><sub>k−15</sub>, an input error at position <i>j</i> contributes at <i>j</i>, <i>j</i> + 14 and <i>j</i> + 15. Inversion contributes 1 ⊕ 1 ⊕ 1 = 1 to every output once the register fills, so a normally all-zero test stream becomes all ones. With independent input errors of probability <i>p</i>, the output error probability is 3<i>p</i>(1 − <i>p</i>)² + <i>p</i>³ ≈ 3<i>p</i> at low BER. Dividing by three is a low-error estimate for the link without differential coding.</p>
+    <p>We also injected one isolated error into GNU Radio 3.10.12.0. With <code>Length=14</code>, mask <code>0x4001</code> as supplied gave offsets [0, 1, 15]. Mask <code>0x0003</code> gave [0, 14, 15], matching the written equation. Both conventions preserve the three-error count and inversion test. Use the same mask on the transmit and receive blocks. <a href="https://github.com/gnuradio/gnuradio/blob/v3.10.12.0/gr-digital/include/gnuradio/digital/lfsr.h">GNU Radio LFSR implementation</a>.</p>
+  </section>
+
+  <section class="task" id="t3">
+    <div class="task-heading">
+      <span class="kicker">Task 3</span>
+      <h2>Design calculation (Table 2)</h2>
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Value</th><th>Numerical reason</th></tr></thead><tbody>
+      <tr><td>BPSK rates</td><td>100 kBaud, 100 kbit/s, 400 kS/s</td><td>135 kHz / (1 + 0.35) = 100 kBaud. One bit and four samples per symbol.</td></tr>
+      <tr><td>Complex noise amplitude</td><td>0.1262, 0.1002, 0.07962, 0.06325</td><td>At 4, 6, 8 and 10 dB respectively. Set σ = √(0.01 × 4 / γ) at −20 dBFS.</td></tr>
+      <tr><td>Bits and time for roughly 100 BPSK errors</td><td>8,000 to 25,825,725 bits</td><td>Use ⌈100/<i>P</i><sub>b</sub>⌉ and divide by 100,000 bit/s. Each design point is listed below.</td></tr>
+      <tr><td>Coherent ASK threshold after amplitude normalization</td><td>1.0</td><td>With equiprobable off/on symbols and mean magnitude 1, the ideal levels are 0 and 2. Split the levels at their midpoint after phase alignment.</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th><i>E</i><sub>b</sub>/<i>N</i><sub>0</sub> (dB)</th><th>σ</th><th>BPSK <i>P</i><sub>b</sub></th><th>Bits for ~100 errors</th><th>Time (s)</th></tr></thead><tbody>
+      <tr><td>4</td><td>0.12619</td><td>1.2501 × 10<sup>−2</sup></td><td>8,000</td><td>0.080</td></tr>
+      <tr><td>6</td><td>0.10024</td><td>2.3883 × 10<sup>−3</sup></td><td>41,871</td><td>0.419</td></tr>
+      <tr><td>8</td><td>0.07962</td><td>1.9091 × 10<sup>−4</sup></td><td>523,814</td><td>5.238</td></tr>
+      <tr><td>10</td><td>0.06325</td><td>3.8721 × 10<sup>−6</sup></td><td>25,825,725</td><td>258.257</td></tr>
+    </tbody></table></div>
+    <p>The noise amplitude is the complex RMS, so <i>E</i>|<i>n</i>|² = σ² and each quadrature has variance σ²/2. With <code>Amplitude=0.1</code>, the GNU Radio test returned mean |<i>n</i>|² = 0.01002 over 200,000 samples. Here the signal-power reading belongs before noise addition and receive filtering. The timing calculation counts channel bit errors. One hundred such errors give roughly 10% relative counting uncertainty. <a href="https://github.com/gnuradio/gnuradio/blob/v3.10.12.0/gr-analog/lib/noise_source_impl.cc">GNU Radio Noise Source implementation</a>.</p>
+  </section>
+
+  <section class="task" id="t4">
+    <div class="task-heading">
+      <span class="kicker">Task 4</span>
+      <h2>Offline simulation</h2>
+    </div>
+    <p>The completed <a href="../labs/lab-05/files/lab05_sim_const.grc">lab05_sim_const.grc</a> has six constellation views. It was generated with GNU Radio Companion 3.10.12.0. The Python simulation runs the same constellation, modulation, RRC and sampling blocks in a finite, seeded graph. It uses 32 kS/s after pulse shaping, 4 samples per symbol and 8 kBaud.</p>
+
+    <h3 class="sub-h" id="sim1">4.1 Method 1 · Random Source and Chunks to Symbols</h3>
+    <p>The byte Random Source uses bounds [0, 2) for BPSK and [0, 4) for QPSK. Map the indexes to [−1, +1] or [1, <i>j</i>, −1, −<i>j</i>] and send the complex symbols directly to a QT GUI Constellation Sink. Each input item yields one symbol point, so the two- and four-point constellations appear immediately. To map an actual pair of data bits around the QPSK circle in Gray order, use the index permutation [0, 1, 3, 2] before the axis-aligned table.</p>
+
+    <h3 class="sub-h" id="sim2">4.2 Method 2 · Constellation Modulator</h3>
+    <ul class="bul">
+      <li><b>Input and output.</b> The input is packed unsigned bytes. The block takes groups of one bit for BPSK or two bits for QPSK, most significant bit first, makes the corresponding constellation symbols and applies RRC interpolation. The output is a complex baseband sample stream. At 4 samples per symbol, one packed byte represents 32 BPSK samples or 16 QPSK samples in steady state.</li>
+      <li><b>Differential Encoding.</b> It encodes each symbol index relative to the preceding transmitted index, with a modulus equal to the constellation size. For cyclic phase indexing, subtraction of consecutive decisions removes a constant constellation rotation (π for BPSK, multiples of π/2 for QPSK). The receiver needs the matching differential decoder and mapping. We set Differential Encoding to <code>No</code> in both branches as required.</li>
+      <li><b>Samples/Symbol.</b> The block enforces a minimum of 2. It interpolates the symbol stream to a waveform with samples between symbol centers. An RRC waveform occupies a two-sided bandwidth (1 + α)<i>R</i><sub>s</sub>, so across the full allowed roll-off range an integer rate of 2<i>R</i><sub>s</sub> is the minimum that accommodates the widest spectrum.</li>
+      <li><b>Excess BW.</b> This sets the RRC roll-off α. Increasing it from 0 toward 1 broadens the ideal edges from ±<i>R</i><sub>s</sub>/2 to ±<i>R</i><sub>s</sub> and makes the ideal pulse tails decay faster than the sinc at α = 0. At exactly zero, the installed GNU Radio version produced non-finite RRC taps in our check. The plot uses 0.01 for the near-zero case.</li>
+    </ul>
+    <figure class="fig"><img src="img/rolloff.png" alt="Welch spectra of QPSK with RRC roll-off 0.01, 0.35 and 1"><figcaption><b>Fig. 2.</b> QPSK output at 32 kS/s. The simulated central 99% power widths are 7.88, 9.31 and 13.06 kHz for α = 0.01, 0.35 and 1. The ideal full support widths are 8.08, 10.80 and 16.00 kHz respectively.</figcaption></figure>
+
+    <h3 class="sub-h" id="sim3">4.3 Recovering clear symbol points</h3>
+    <p>The modulator sink sees the entire shaped waveform, including transitions. A transmit RRC alone also leaves residual ISI at symbol centers. Add an RX RRC with the same α = 0.35, 49 taps, gain 1 and decimation 1. The cascade approximates a raised cosine, which suppresses ISI at the decision instants. Follow it with <b>Keep M in N</b> using M = 1, N = 4 and initial offset 2, then the constellation sink. The tested RX decision positions were 26 + 4<i>k</i> with <code>Truncate=True</code>. This offset is specific to the tested settings.</p>
+    <figure class="fig"><img src="img/constellations.png" alt="Six complex constellation plots for BPSK and QPSK, comparing direct symbols, oversampled modulation and matched-filter decisions"><figcaption><b>Fig. 3.</b> Direct symbols at left, oversampled modulator output in the middle, and matched-filter decisions at right. The direct QPSK table lies on the axes. The installed QPSK object in the modulator uses four diagonal points at approximately ±1.414 ± j1.414. The orange crosses show each branch’s own ideal points.</figcaption></figure>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Modulation</th><th>EVM at the best TX-only phase</th><th>After RX RRC and sampling</th><th>Errors / checked symbols</th></tr></thead><tbody>
+      <tr><td>BPSK</td><td>13.61%</td><td>0.152%</td><td>0 / 2,000</td></tr>
+      <tr><td>QPSK</td><td>13.71%</td><td>0.153%</td><td>0 / 2,000</td></tr>
+    </tbody></table></div>
+    <p>For EVM we aligned the output to the known transmitted symbols, fitted one complex gain, and computed the RMS error relative to the fitted reference RMS. These are noise-free offline results. <a href="https://github.com/gnuradio/gnuradio/blob/v3.10.12.0/gr-digital/python/digital/generic_mod_demod.py">GNU Radio Constellation Modulator implementation</a>.</p>
+  </section>
+
+  <section class="task" id="setup">
+    <div class="task-heading">
+      <span class="kicker">Session setup</span>
+      <h2>Checks before the cabled session</h2>
+    </div>
+    <ul class="bul">
+      <li>The supplied Pluto script uses 1 MS/s and 10 samples per symbol, which also gives 100 kBaud and 135 kHz ideal width. Its noise amplitude is √(10/4) times the 4-sps design values at the same measured signal power. Set the power control to the actual pre-noise reading.</li>
+      <li>Set the supplied script’s initial TX attenuation to 70 dB before starting the flowgraph. The archived starter uses 50 dB by default. Follow the handout’s 40 dB lower limit and cabled loopback setup. Change the cable with the flowgraph stopped.</li>
+      <li>Align the sampling instant and carrier phase first. Use zero threshold for BPSK and the midpoint of the two measured levels for coherent ASK. For envelope detection use a magnitude threshold set from the observed off and on distributions. The hardware files are provided for session preparation. All results above come from analysis or offline runs.</li>
+    </ul>
+  </section>
+
+  <section class="task" id="files">
+    <div class="task-heading">
+      <span class="kicker">Files</span>
+      <h2>Scripts, flowgraphs and results</h2>
+    </div>
+    <ul class="bul small">
+      <li><a href="../labs/lab-05/files/lab05_sim_const.grc">Completed GNU Radio Companion flowgraph</a> · <a href="../labs/lab-05/files/session/lab05_sim_const_original.grc">Supplied simulation flowgraph</a>.</li>
+      <li><a href="../labs/lab-05/files/lab05_prelab_sim.py">Reproduction script</a> · <a href="prelab-data.json">Numerical results and simulation settings (JSON)</a>.</li>
+      <li><a href="../labs/lab-05/files/session/lab06_bpsk_ask.py">Supplied Pluto starter</a> · <a href="../labs/lab-05/files/session/lab06_bpsk_ask_recorder.py">Recorder module</a>. Keep the two Python files together.</li>
+    </ul>
+  </section>
+
+  <section class="task" id="refs">
+    <span class="kicker">References</span>
+    <ol class="bul small">
+      <li>SDR Laboratory, “ASK, BPSK and QPSK Links,” Experiment 5 pre-lab and companion theory, Sharif University of Technology.</li>
+      <li>J. G. Proakis and M. Salehi, <i>Digital Communications</i>, 5th ed., McGraw-Hill, 2008 (signal-space detection in AWGN).</li>
+      <li>SciPy, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ncx2.html">Noncentral chi-squared distribution</a> (envelope-detector miss probability).</li>
+    </ol>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span data-year></span> Team SDR — Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+    <a href="../#lab-05">← Back to SDR Lab</a>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/sdr-scope.js"></script>
+</body>
+</html>

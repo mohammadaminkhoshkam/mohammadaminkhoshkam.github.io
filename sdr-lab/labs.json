@@ -181,6 +181,35 @@
         "Tables 5–8, answers to all nine questions and prediction versus measurement",
         "Downloadable PDF, raw captures, flowgraphs and reproducible Python analysis"
       ]
+    },
+    {
+      "id": "lab-05",
+      "number": 5,
+      "title": "ASK, BPSK and QPSK Links",
+      "status": "in-progress",
+      "page": "lab-05/prelab.html",
+      "pageLabel": "Open the pre-lab report →",
+      "highlights": [
+        {
+          "k": "BPSK design rate",
+          "v": "100 kbit/s"
+        },
+        {
+          "k": "Coherent OOK energy penalty",
+          "v": "3.01 dB"
+        },
+        {
+          "k": "QPSK EVM after RX RRC (offline)",
+          "v": "0.153%"
+        }
+      ],
+      "summary": "Session 1 pre-lab for ASK and BPSK: error probability, coherent and envelope detection, differential encoding, link and noise design, and BPSK and QPSK constellations with GNU Radio.",
+      "tasks": [
+        "All six theory questions and the four design entries",
+        "Semilog BER curves from 0 to 14 dB with Monte Carlo checks",
+        "Two constellation-mapping methods, RRC roll-off and matched-filter recovery",
+        "Downloadable pre-report, flowgraphs, simulation code and numerical results"
+      ]
     }
   ]
 }

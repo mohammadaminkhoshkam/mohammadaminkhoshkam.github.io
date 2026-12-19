@@ -1,0 +1,170 @@
+{
+  "gnu_radio": "3.10.12.0",
+  "seed": 51435,
+  "sample_rate_hz": 32000,
+  "samples_per_symbol": 4,
+  "rolloff": 0.35,
+  "constellation": {
+    "BPSK": {
+      "tx_delay_samples": 2,
+      "rx_delay_samples": 26,
+      "rx_offset": 2,
+      "tx_center_evm_percent": 13.60830432640999,
+      "rx_evm_percent": 0.15222428753538583,
+      "reference_symbols": 2000,
+      "symbol_errors": 0,
+      "native_points": [
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    "QPSK": {
+      "tx_delay_samples": 2,
+      "rx_delay_samples": 26,
+      "rx_offset": 2,
+      "tx_center_evm_percent": 13.714384879603436,
+      "rx_evm_percent": 0.15255201715496994,
+      "reference_symbols": 2000,
+      "symbol_errors": 0,
+      "native_points": [
+        [
+          -1.4142135381698608,
+          -1.4142135381698608
+        ],
+        [
+          1.4142135381698608,
+          -1.4142135381698608
+        ],
+        [
+          -1.4142135381698608,
+          1.4142135381698608
+        ],
+        [
+          1.4142135381698608,
+          1.4142135381698608
+        ]
+      ]
+    }
+  },
+  "rolloff_sweep": [
+    {
+      "alpha": 0.01,
+      "ideal_width_hz": 8080.0,
+      "measured_99_width_hz": 7875.0
+    },
+    {
+      "alpha": 0.35,
+      "ideal_width_hz": 10800.0,
+      "measured_99_width_hz": 9312.5
+    },
+    {
+      "alpha": 1.0,
+      "ideal_width_hz": 16000.0,
+      "measured_99_width_hz": 13062.5
+    }
+  ],
+  "ber_and_design": [
+    {
+      "ebn0_db": 4,
+      "noise_amp": 0.12619146889603866,
+      "bpsk_100_bits": 8000,
+      "bpsk_100_seconds": 0.08,
+      "theory": [
+        0.01250081804073755,
+        0.05649530174936165,
+        0.10553912691491685
+      ],
+      "simulated_counts": [
+        99994,
+        453206,
+        845209
+      ],
+      "trials": 8000000
+    },
+    {
+      "ebn0_db": 6,
+      "noise_amp": 0.10023744672545445,
+      "bpsk_100_bits": 41871,
+      "bpsk_100_seconds": 0.41871,
+      "theory": [
+        0.0023882907809328045,
+        0.023007138877866016,
+        0.04667581434434927
+      ],
+      "simulated_counts": [
+        19106,
+        184962,
+        373544
+      ],
+      "trials": 8000000
+    },
+    {
+      "ebn0_db": 8,
+      "noise_amp": 0.07962143411069944,
+      "bpsk_100_bits": 523814,
+      "bpsk_100_seconds": 5.23814,
+      "theory": [
+        0.00019090777407599314,
+        0.006004386400163562,
+        0.01332517222175304
+      ],
+      "simulated_counts": [
+        1560,
+        48169,
+        107155
+      ],
+      "trials": 8000000
+    },
+    {
+      "ebn0_db": 10,
+      "noise_amp": 0.06324555320336758,
+      "bpsk_100_bits": 25825725,
+      "bpsk_100_seconds": 258.25725,
+      "theory": [
+        3.872108215522035e-06,
+        0.000782701129001274,
+        0.0019128099794725208
+      ],
+      "simulated_counts": [
+        34,
+        6168,
+        15078
+      ],
+      "trials": 8000000
+    }
+  ],
+  "ask_threshold_drop": {
+    "false_alarm": 0.000782701129001274,
+    "miss": 0.09422729193585283,
+    "ber": 0.047504996532427055
+  },
+  "link_budget": {
+    "rx_signal_dbm": -69.02059991327963,
+    "noise_dbm": -116.69666231504993,
+    "snr_db": 47.67606240177031
+  },
+  "block_checks": {
+    "descrambler_error_offsets": {
+      "0x4001": [
+        0,
+        1,
+        15
+      ],
+      "0x0003": [
+        0,
+        14,
+        15
+      ]
+    },
+    "noise_power_at_amp_0_1": 0.010015618009682054,
+    "noise_i_variance": 0.005011234336410635,
+    "noise_q_variance": 0.0050043555612300904,
+    "alpha_zero_finite_taps": false
+  }
+}
