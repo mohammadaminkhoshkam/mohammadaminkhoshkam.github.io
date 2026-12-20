@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 5 Report, Session 2 — QPSK</title>
+  <meta name="description" content="SDR Lab 5 session 2 report: virtual QPSK, phase ambiguity, differential encoding, BER, EVM, two I/Q captures, and headless rate benchmark.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a12'/%3E%3Cpath d='M3 24h4l2-3 2 2 2-14 2 14 2-9 2 9 2-4 2 5h4' stroke='%235ee6ff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/sdr-theme.css">
+  <style>
+    .rep .section-heading { break-inside: avoid; break-after: avoid; }
+    .rep .figx img { width: 100%; }
+    #ber-explorer select { margin-left: .5em; padding: 5px 8px; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; }
+    #ber-canvas { display: block; width: 100%; height: auto; }
+    @media print {
+      .rep h2, .rep h3 { break-after: avoid; }
+      .rep p { orphans: 3; widows: 3; }
+      body.sdr { font-size: 9.9pt; }
+      .rep { line-height: 1.46; }
+      .rep .task { margin-top: 12px; padding-top: 10px; }
+      .rep .task h2 { margin: 3px 0 9px; }
+      .rep .sub-h { margin: 12px 0 4px; }
+      .rep .figx { margin: 7px 0 12px; }
+      .rep .figx img { max-height: 89mm; object-fit: contain; }
+      .rep .tbl-wrap { margin: 7px 0 11px; }
+      .rep .tbl th { white-space: normal; }
+      #summary .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #questions > p, #files { break-inside: avoid; }
+      #summary .kpi .n { white-space: nowrap; font-size: 1.06rem; }
+      .rep tr { break-inside: avoid; }
+    }
+    @page {
+      margin: 13mm;
+      @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; color: #5a6476; }
+    }
+  </style>
+</head>
+<body class="sdr">
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="../../"><span class="brand-mark">MK</span> M. A. Khoshkam</a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links">
+      <a href="../../">Home</a>
+      <a class="pill" href="../#lab-05">SDR Lab</a>
+      <a href="prelab.html">Pre-lab</a>
+      <a href="report.html">Session 1</a>
+      <a href="#questions">Questions</a>
+      <a href="#files">Files</a>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head scope strip">
+    <canvas data-scope data-fc="434" data-span="0.5" aria-hidden="true"></canvas>
+    <div class="container">
+      <a class="eyebrow" href="../#lab-05">← SDR Lab · Lab 05 · Session 2 report</a>
+      <h1>QPSK Link and BER</h1>
+      <div class="course-meta">
+        <span><b>Team SDR:</b> Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+        <span><b>Course:</b> Software-Defined Radio Laboratory, Sharif University of Technology · Experiment 5</span>
+        <span><b>Session 2:</b> Simulated cable loopback · 1 MS/s · GNU Radio 3.10.12.0</span>
+        <span class="no-print"><a class="btn" href="../labs/lab-05/report/report_s2.pdf">Download PDF</a></span>
+      </div>
+      <nav class="toc" aria-label="Report sections">
+        <a href="#summary">Summary</a><a href="#setup">Setup</a><a href="#evm">QPSK alignment</a><a href="#ambiguity">Phase ambiguity</a>
+        <a href="#ber">BER and EVM</a><a href="#replay">I/Q replay</a><a href="#rate">Rate challenge</a><a href="#questions">Questions</a>
+        <a href="#prediction">Prediction vs measurement</a><a href="#files">Files</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="container lab-page rep">
+  <section class="task" id="summary">
+    <div class="section-heading"><span class="kicker">Summary</span><h2>Session 2 · QPSK</h2></div>
+    <div class="kpi">
+      <div class="card stat"><div class="n">200<i>kbit/s</i></div><div class="l">Two bits per symbol at the baseline rate of 100 kBaud.</div></div>
+      <div class="card stat"><div class="n">0.486<i>%</i></div><div class="l">Decision EVM in the aligned, noise-free QPSK capture.</div></div>
+      <div class="card stat"><div class="n">0.57<i>dB</i></div><div class="l">Interpolated differential coding penalty at BER 10<sup>−3</sup>.</div></div>
+      <div class="card stat"><div class="n">3.2<i>MBaud</i></div><div class="l">Highest tested real-time point in the headless processing benchmark.</div></div>
+    </div>
+    <p>We ran the virtual QPSK link, aligned carrier and timing, measured the four phase ambiguities, and swept BER and EVM from 0 to 10 dB with differential coding off and on. With noise disabled, a 90° rotation left the four clusters sharp but flipped one bit per symbol without differential coding. The differential decoder removed this constant rotation.</p>
+    <p class="callout"><b>Scope.</b> Both I/Q captures, the BER/EVM results and the rate benchmark come from the GNU Radio software loopback. The handout gives the detailed alignment table and two printed questions for Session 2. Its reporting section calls for ambiguity, BER and stable rate, so we completed these with the explicit settings below.</p>
+  </section>
+  <section class="task" id="setup">
+    <div class="section-heading"><span class="kicker">Setup</span><h2>Gray-mapped QPSK in GNU Radio</h2></div>
+    <p>The <code>lab05_qpsk_sim.grc</code> signal path packs the PRBS-15 stream in pairs, maps dibits with [0, 1, 3, 2], optionally applies a modulo-4 differential encoder, and sends the symbols at 45°, 135°, 225° and 315°. Both RRC filters use roll-off 0.35 and 111 taps. The receiver applies phase rotation, RRC, symbol sampling, AGC, then the native DQPSK constellation decoder and the inverse Gray map.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody>
+      <tr><td>Sample rate, symbol rate and payload rate</td><td>1 MS/s, 100 kBaud and 200 kbit/s</td></tr>
+      <tr><td>RRC and digital amplitude</td><td>10 sps, α = 0.35, span 11 symbols, TX scale 0.5</td></tr>
+      <tr><td>Simulated delay and phase</td><td>20 channel samples; measured reference phase ≈ 0°</td></tr>
+      <tr><td>Best timing</td><td>τ = 0, combined delay 130 samples or 13 QPSK symbols</td></tr>
+      <tr><td>Pre-noise level</td><td>−6.05 dBFS</td></tr>
+      <tr><td>Source and rotations</td><td>PRBS-15, Gray symbols, differential modulus 4</td></tr>
+    </tbody></table></div>
+    <p>The supplied flowgraph contains a <code>channel_phase = 30</code> variable. The active path connects the 20-sample Delay directly to the adder and recorder, so the applied channel rotation is zero. The measured carrier reference was approximately 0° and the checker was zero at τ = 0.</p>
+  </section>
+  <section class="task" id="evm">
+    <div class="section-heading"><span class="kicker">QPSK alignment · Table 9</span><h2>Timing offset and phase error without injected noise</h2></div>
+    <p>We swept τ = 0–9 to find the smallest EVM, then measured phase offsets at the best timing. The table includes the 3-sample timing point from the handout and an additional 45° boundary point. The aligned cross-check in the original Qt flowgraph gave 0.485% EVM. Two samples away it gave 28.448%.</p>
+    <div class="tbl-wrap"><table class="tbl small"><caption>Timing values required by the handout. The CSV includes all ten offsets.</caption><thead><tr><th scope="col">Timing error (samples)</th><th scope="col">Decision EVM (%)</th><th scope="col">Reference EVM (%)</th><th scope="col">Checker reading</th><th scope="col">Direct BER</th></tr></thead><tbody>
+      <tr><td>0</td><td>0.486</td><td>0.486</td><td>0</td><td>0</td></tr>
+      <tr><td>1</td><td>13.613</td><td>13.613</td><td>0</td><td>0</td></tr>
+      <tr><td>2</td><td>28.407</td><td>28.407</td><td>0</td><td>0</td></tr>
+      <tr><td>3</td><td>45.438</td><td>45.438</td><td>0</td><td>0</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Phase error</th><th scope="col">Decision EVM (%)</th><th scope="col">Reference EVM (%)</th><th scope="col">Checker reading</th><th scope="col">Direct BER</th></tr></thead><tbody>
+      <tr><td>0°</td><td>0.486</td><td>0.486</td><td>0</td><td>0</td></tr>
+      <tr><td>10°</td><td>17.438</td><td>17.438</td><td>0</td><td>0</td></tr>
+      <tr><td>20°</td><td>34.733</td><td>34.733</td><td>0</td><td>0</td></tr>
+      <tr><td>30°</td><td>51.766</td><td>51.766</td><td>0</td><td>0</td></tr>
+      <tr><td>40°</td><td>68.406</td><td>68.406</td><td>0</td><td>0</td></tr>
+      <tr><td>45°</td><td>76.284</td><td>76.538</td><td>0.45901</td><td>0.24981</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/qpsk/qpsk-timing-phase.png" alt="QPSK constellations at zero and two samples timing error, the full timing sweep, and EVM versus phase"><figcaption>Figure 1. We scored the recorded QPSK at all ten sampling phases. The constellation plots compare the best phase with two samples of error. Known-symbol EVM follows the chord length 200 sin(|θ|/2) for pure phase rotation.</figcaption></figure>
+    <p>At 40°, EVM is already 68.41% but decisions still stay on the correct side of the axes. At the 45° boundary, residual pulse interference pushes about half the symbols across one axis and directly counted BER approaches 0.25.</p>
+  </section>
+  <section class="task" id="ambiguity">
+    <div class="section-heading"><span class="kicker">Phase ambiguity</span><h2>Four rotations with and without differential coding</h2></div>
+    <div class="tbl-wrap"><table class="tbl small"><caption>399,969 bits per rotation and coding setting</caption><thead><tr><th scope="col">Phase error</th><th scope="col">Checker · off</th><th scope="col">Direct BER · off</th><th scope="col">Checker · on</th><th scope="col">Direct BER · on</th></tr></thead><tbody>
+      <tr><td>0°</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>90°</td><td>0.50009</td><td>0.5</td><td>0</td><td>0</td></tr>
+      <tr><td>180°</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>270°</td><td>0.49991</td><td>0.5</td><td>0</td><td>0</td></tr>
+    </tbody></table></div>
+    <p>A quarter-turn maps each Gray label to its neighbor and changes one of the two bits. A half-turn changes both bits. Subtracting consecutive modulo-4 phase indices removes each constant rotation. A wrong detected index can affect two successive decoded symbols, which raises BER under AWGN.</p>
+  </section>
+  <section class="task" id="ber">
+    <div class="section-heading"><span class="kicker">BER and EVM</span><h2>Calibrated noise with two bits per symbol</h2></div>
+    <p>We calibrated the noise from the pre-adder signal power with σ² = <i>P</i><sub>s</sub> · sps /(2γ), where γ = E<sub>b</sub>/N<sub>0</sub>. We swept 0, 2, 4, 6, 8 and 10 dB for each coding setting. After the first 100,000 bits, each point used 10 to 160 blocks of 100,000 bits. The direct BER comes from comparison with the transmitted PRBS after aligning the 26-bit delay. The checker counts Descrambler output ones.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Differential</th><th scope="col">dB</th><th scope="col">Measured dB</th><th scope="col">Checker</th><th scope="col">Direct BER</th><th scope="col">Theory</th><th scope="col">Gap (dB)</th></tr></thead><tbody>
+      <tr><td>Off</td><td>0</td><td>0.002</td><td>0.2013</td><td>0.078876</td><td>0.07865</td><td>+0.009</td></tr>
+      <tr><td>Off</td><td>2</td><td>2.000</td><td>0.10472</td><td>0.037653</td><td>0.037506</td><td>+0.009</td></tr>
+      <tr><td>Off</td><td>4</td><td>3.999</td><td>0.036445</td><td>0.012457</td><td>0.012501</td><td>-0.005</td></tr>
+      <tr><td>Off</td><td>6</td><td>6.001</td><td>0.007289</td><td>0.002437</td><td>0.0023883</td><td>+0.020</td></tr>
+      <tr><td>Off</td><td>8</td><td>8.000</td><td>5.535 × 10<sup>−4</sup></td><td>1.845 × 10<sup>−4</sup></td><td>1.909 × 10<sup>−4</sup></td><td>-0.022</td></tr>
+      <tr><td>Off</td><td>10</td><td>10.000</td><td>1.369 × 10<sup>−5</sup></td><td>4.562 × 10<sup>−6</sup></td><td>3.872 × 10<sup>−6</sup></td><td>+0.069</td></tr>
+      <tr><td>On</td><td>0</td><td>0.002</td><td>0.30256</td><td>0.14483</td><td>0.14493</td><td>-0.002</td></tr>
+      <tr><td>On</td><td>2</td><td>2.001</td><td>0.17427</td><td>0.07241</td><td>0.072199</td><td>+0.007</td></tr>
+      <tr><td>On</td><td>4</td><td>4.002</td><td>0.065082</td><td>0.024716</td><td>0.024689</td><td>+0.002</td></tr>
+      <tr><td>On</td><td>6</td><td>5.998</td><td>0.0127</td><td>0.004642</td><td>0.0047652</td><td>-0.026</td></tr>
+      <tr><td>On</td><td>8</td><td>7.999</td><td>0.001111</td><td>4.030 × 10<sup>−4</sup></td><td>3.817 × 10<sup>−4</sup></td><td>+0.035</td></tr>
+      <tr><td>On</td><td>10</td><td>10.000</td><td>2.900 × 10<sup>−5</sup></td><td>1.025 × 10<sup>−5</sup></td><td>7.744 × 10<sup>−6</sup></td><td>+0.118</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl small"><caption>Error counts, uncertainty and comparison with ideal simulation</caption><thead><tr><th scope="col">Differential</th><th scope="col">dB</th><th scope="col">Errors / bits</th><th scope="col">Approx. 95% BER interval</th><th scope="col">Independent simulation</th></tr></thead><tbody>
+      <tr><td>Off</td><td>0</td><td>78,876 / 1,000,000</td><td>0.078349 – 0.079406</td><td>0.078666</td></tr>
+      <tr><td>Off</td><td>2</td><td>37,653 / 1,000,000</td><td>0.037282 – 0.038028</td><td>0.037543</td></tr>
+      <tr><td>Off</td><td>4</td><td>12,457 / 1,000,000</td><td>0.012241 – 0.012676</td><td>0.012471</td></tr>
+      <tr><td>Off</td><td>6</td><td>2,437 / 1,000,000</td><td>0.0023423 – 0.0025356</td><td>0.0023887</td></tr>
+      <tr><td>Off</td><td>8</td><td>369 / 2,000,000</td><td>1.666 × 10<sup>−4</sup> – 2.043 × 10<sup>−4</sup></td><td>1.894 × 10<sup>−4</sup></td></tr>
+      <tr><td>Off</td><td>10</td><td>73 / 16,000,000</td><td>3.629 × 10<sup>−6</sup> – 5.736 × 10<sup>−6</sup></td><td>4.417 × 10<sup>−6</sup></td></tr>
+      <tr><td>On</td><td>0</td><td>144,835 / 1,000,000</td><td>0.14415 – 0.14553</td><td>0.14499</td></tr>
+      <tr><td>On</td><td>2</td><td>72,410 / 1,000,000</td><td>0.071904 – 0.07292</td><td>0.07227</td></tr>
+      <tr><td>On</td><td>4</td><td>24,716 / 1,000,000</td><td>0.024414 – 0.025022</td><td>0.024634</td></tr>
+      <tr><td>On</td><td>6</td><td>4,642 / 1,000,000</td><td>0.0045107 – 0.0047771</td><td>0.0047662</td></tr>
+      <tr><td>On</td><td>8</td><td>806 / 2,000,000</td><td>3.761 × 10<sup>−4</sup> – 4.318 × 10<sup>−4</sup></td><td>3.788 × 10<sup>−4</sup></td></tr>
+      <tr><td>On</td><td>10</td><td>164 / 16,000,000</td><td>8.797 × 10<sup>−6</sup> – 1.194 × 10<sup>−5</sup></td><td>8.833 × 10<sup>−6</sup></td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl small"><caption>EVM through the complete noise sweep</caption><thead><tr><th scope="col">Differential</th><th scope="col">dB</th><th scope="col">Nearest-point EVM</th><th scope="col">Known-symbol EVM</th><th scope="col">Gain-fitted EVM</th><th scope="col">Ideal AWGN EVM</th></tr></thead><tbody>
+      <tr><td>Off</td><td>0</td><td>55.99%</td><td>63.42%</td><td>70.78%</td><td>70.71%</td></tr>
+      <tr><td>Off</td><td>2</td><td>49.38%</td><td>52.45%</td><td>56.22%</td><td>56.17%</td></tr>
+      <tr><td>Off</td><td>4</td><td>41.86%</td><td>42.71%</td><td>44.61%</td><td>44.62%</td></tr>
+      <tr><td>Off</td><td>6</td><td>34.35%</td><td>34.50%</td><td>35.46%</td><td>35.44%</td></tr>
+      <tr><td>Off</td><td>8</td><td>27.66%</td><td>27.67%</td><td>28.15%</td><td>28.15%</td></tr>
+      <tr><td>Off</td><td>10</td><td>22.12%</td><td>22.12%</td><td>22.36%</td><td>22.36%</td></tr>
+      <tr><td>On</td><td>0</td><td>56.00%</td><td>63.38%</td><td>70.71%</td><td>70.71%</td></tr>
+      <tr><td>On</td><td>2</td><td>49.39%</td><td>52.46%</td><td>56.22%</td><td>56.17%</td></tr>
+      <tr><td>On</td><td>4</td><td>41.88%</td><td>42.75%</td><td>44.66%</td><td>44.62%</td></tr>
+      <tr><td>On</td><td>6</td><td>34.33%</td><td>34.47%</td><td>35.42%</td><td>35.44%</td></tr>
+      <tr><td>On</td><td>8</td><td>27.68%</td><td>27.69%</td><td>28.18%</td><td>28.15%</td></tr>
+      <tr><td>On</td><td>10</td><td>22.12%</td><td>22.12%</td><td>22.37%</td><td>22.36%</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/qpsk/qpsk-ber-evm.png" alt="Measured BER and EVM versus Eb/N0 for coherent and differentially encoded QPSK, with theory and independent simulation"><figcaption>Figure 2. Solid BER curves show Q(√(2γ)) and 2p(1 − p) for ideal coherent decisions with differential coding. Circles show GNU Radio results with approximate 95% Wilson intervals. Crosses are a separate simulation of independent QPSK decision errors. EVM is reported for known symbols and for the nearest decision point.</figcaption></figure>
+    <p>Interpolation on log BER gives 6.69 dB without differential coding and 7.26 dB with coding at BER 10<sup>−3</sup>, a 0.57 dB penalty. The theoretical values are 6.79 and 7.33 dB, a 0.55 dB penalty. At 10 dB the direct counts were 73 and 164 errors in 16 million bits per setting. The confidence intervals describe counting precision approximately. Differential decoding introduces adjacent dependence.</p>
+    <figure class="figx"><img src="img/qpsk/qpsk-noise-constellations.png" alt="QPSK constellation at the six Eb/N0 points from 0 to 10 dB"><figcaption>Figure 3. Increasing E<sub>b</sub>/N<sub>0</sub> tightens the four QPSK decision clouds.</figcaption></figure>
+    <div class="callout no-print" id="ber-explorer" data-source="img/qpsk/ber-model.json" hidden>
+      <label for="ber-level"><b>QPSK E<sub>b</sub>/N<sub>0</sub></b></label>
+      <select id="ber-level"><option value="0">0 dB</option><option value="2">2 dB</option><option value="4">4 dB</option><option value="6" selected>6 dB</option><option value="8">8 dB</option><option value="10">10 dB</option></select>
+      <p id="ber-readout" aria-live="polite"></p>
+      <canvas id="ber-canvas" width="720" height="285" aria-label="Selected QPSK decision constellation"></canvas>
+    </div>
+  </section>
+  <section class="task" id="replay">
+    <div class="section-heading"><span class="kicker">Raw I/Q analysis</span><h2>Replay of two 2.000-second captures</h2></div>
+    <p>Each capture contains 2,000,000 little-endian complex float32 samples at 1 MS/s. The noise-free run uses the stock recorder tap before the adder. The 6 dB capture uses a second tap immediately after the adder so it preserves the injected noise. We matched-filtered both recordings, recovered phase with a fourth-power estimate plus a known-symbol quadrant check, sampled at τ = 0, discarded the first 20,000 replay symbols for AGC settling and scored 179,800 symbols per file.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">I/Q file</th><th scope="col">Capture point</th><th scope="col">Nearest-point EVM</th><th scope="col">Gain-fitted EVM</th><th scope="col">Symbol errors</th></tr></thead><tbody>
+      <tr><td><a href="../labs/lab-05/files/session2/qpsk-aligned-2s.cf32" download>qpsk-aligned-2s.cf32</a></td><td>before noise adder, noise disabled</td><td>0.486%</td><td>0.486%</td><td>0 / 179,800</td></tr>
+      <tr><td><a href="../labs/lab-05/files/session2/qpsk-awgn-6db-2s.cf32" download>qpsk-awgn-6db-2s.cf32</a></td><td>after noise adder, before phase compensation and RX RRC</td><td>34.378%</td><td>35.489%</td><td>897 / 179,800</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/qpsk/qpsk-iq-replay.png" alt="QPSK constellations replayed from the two raw recordings, noise off and with 6 dB injected noise"><figcaption>Figure 4. Gain-fitted EVM from the saved I/Q is 0.486% without noise and 35.489% at 6 dB, close to the ideal 35.439% at that noise setting.</figcaption></figure>
+    <p>The aligned capture reads about −6.05 dBFS and its central 99% power width is 116.21 kHz. The nominal support at 100 kBaud and roll-off 0.35 is 135 kHz.</p>
+  </section>
+  <section class="task" id="rate">
+    <div class="section-heading"><span class="kicker">Rate challenge</span><h2>Real-time headless processing on the simulation host</h2></div>
+    <p>We kept 10 sps and timed three runs per rate on one second of simulated samples. Each run used the RRC, QPSK decision and counting branches without the GUI, file recording, throttling or noise injection. A rate passed when all three trials finished within one wall-clock second and the count reached the expected number of bits within one counting window.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">MS/s</th><th scope="col">kBaud</th><th scope="col">Median wall time (s)</th><th scope="col">Counted bits</th><th scope="col">Kept pace</th></tr></thead><tbody>
+      <tr><td>1</td><td>100</td><td>0.032</td><td>200,000</td><td>Yes</td></tr>
+      <tr><td>4</td><td>400</td><td>0.106</td><td>800,000</td><td>Yes</td></tr>
+      <tr><td>8</td><td>800</td><td>0.205</td><td>1,600,000</td><td>Yes</td></tr>
+      <tr><td>16</td><td>1,600</td><td>0.413</td><td>3,200,000</td><td>Yes</td></tr>
+      <tr><td>32</td><td>3,200</td><td>0.913</td><td>6,400,000</td><td>Yes</td></tr>
+      <tr><td>64</td><td>6,400</td><td>1.850</td><td>12,800,000</td><td>No</td></tr>
+    </tbody></table></div>
+    <p>32 MS/s (3.2 MBaud, 6.4 Mbit/s) was the highest tested passing point. At 64 MS/s, the chain completed in about 1.85 seconds. In this unthrottled software benchmark, host processing and scheduling limit the sustained pace. A Pluto hardware maximum, USB throughput and RF behavior require device measurements.</p>
+  </section>
+  <section class="task" id="questions">
+    <div class="section-heading"><span class="kicker">Questions</span><h2>Printed questions and required follow-up analysis</h2></div>
+    <p>The supplied guide prints questions 10 and 11. Items 12–18 below are analysis topics derived from the session’s stated reporting requirements.</p>
+    <h3 class="sub-h" id="q10">10 · What contributes to the aligned EVM?</h3>
+    <p>The finite RRC cascade predicts 0.485815% RMS ISI from its noncentral symbol-spaced taps, essentially the measured 0.485815%. The phase estimate was within 0.001° of the known phase, τ was aligned, and AWGN was off. Gain fitting changed EVM by under 0.001 percentage points. At 6 dB, the replayed gain-fitted EVM rose to 35.489%.</p>
+    <h3 class="sub-h" id="q11">11 · Why does QPSK tolerate less phase error than BPSK?</h3>
+    <p>QPSK has 90° spacing, so its nearest angular decision boundary is 45° away. BPSK has 180° spacing and a 90° margin. A carrier recovery loop for QPSK must keep residual phase variation within a tighter margin and resolve one of four possible locks.</p>
+    <h3 class="sub-h" id="q12">12 · What do the four carrier ambiguities do?</h3>
+    <p>A 0° rotation preserves both bits, 90° and 270° flip one Gray bit per symbol, and 180° flips both. This gives direct BER of 0, 0.5, 1 and 0.5 in the noise-free run, even though the four cluster positions still look correct.</p>
+    <h3 class="sub-h" id="q13">13 · What does differential coding fix and cost?</h3>
+    <p>The difference between successive phase indices cancels a fixed modulo-4 offset. Noise can corrupt either of those decisions. With independent coherent QPSK decisions at bit error probability p, the Gray-decoded differential BER is 2p(1 − p). The measured coding penalty near BER 10<sup>−3</sup> is about 0.57 dB.</p>
+    <h3 class="sub-h" id="q14">14 · Why does QPSK need the two-bits-per-symbol factor?</h3>
+    <p>For a fixed average waveform power, E<sub>s</sub> corresponds to two bit energies. The complex noise power therefore uses <i>P</i><sub>s</sub> · sps /(2γ). Omitting the factor of two would double injected noise power and reduce the actual E<sub>b</sub>/N<sub>0</sub> by 3.01 dB.</p>
+    <h3 class="sub-h" id="q15">15 · How do QPSK and BPSK compare?</h3>
+    <p>Gray QPSK has two orthogonal BPSK decisions at the same bit energy and therefore the same theoretical coherent BER as Session 1. It doubles the bit rate at fixed symbol rate and bandwidth. At a fixed E<sub>b</sub> it uses twice the energy per symbol.</p>
+    <h3 class="sub-h" id="q16">16 · Why can nearest-point EVM read lower than known-symbol EVM?</h3>
+    <p>A decision error can produce a point close to the wrong symbol. Nearest-point EVM then uses the wrong reference and underestimates the actual error. At 0 dB the coherent run gave 55.99% nearest-point EVM, 63.42% against known unit references after AGC, and 70.78% against a gain-fitted reference. The ideal AWGN value with the gain fitted is 70.71%.</p>
+    <h3 class="sub-h" id="q17">17 · How reliable is the error checker?</h3>
+    <p>One isolated bit error contributes at three output taps, so checker BER divided by three is useful for rare, separated errors. Closely spaced errors can cancel in the XOR. At 0 dB for coherent QPSK the checker gives 0.20130 (about 0.06710 after division), while direct comparison gives 0.07888. The latter is the reported BER. The false-zero case in Session 1 likewise demonstrates why a direct reference helps.</p>
+    <h3 class="sub-h" id="q18">18 · What limits the stable rate?</h3>
+    <p>The headless software chain kept pace at 32 MS/s and fell behind at 64 MS/s. The wall-clock threshold includes filter execution, scheduling and decision/count processing. A hardware test would also have to check the actual Pluto sample rate, USB buffering, RF settings and overrun/underrun logs.</p>
+  </section>
+  <section class="task" id="prediction">
+    <div class="section-heading"><span class="kicker">Discussion</span><h2>Prediction versus measurement</h2></div>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Quantity</th><th scope="col">Prediction</th><th scope="col">Observed</th><th scope="col">Relative difference or offset</th><th scope="col">Interpretation</th></tr></thead><tbody>
+      <tr><td>Matched QPSK EVM</td><td>0.485815% from finite pulse taps</td><td>0.485817%</td><td><0.001% relative</td><td>Residual ISI from finite RRC taps dominates with noise off.</td></tr>
+      <tr><td>EVM at 30°</td><td>51.764% from pure rotation</td><td>51.766%</td><td>+0.00%</td><td>Small residual ISI adds in quadrature.</td></tr>
+      <tr><td>Uncoded direct BER at 90°</td><td>0.50000</td><td>0.50000</td><td><0.001% relative</td><td>A quarter-turn flips one of two Gray bits.</td></tr>
+      <tr><td>Coherent QPSK BER at 6 dB</td><td>0.0023883</td><td>0.002437</td><td>+2.04%</td><td>2,437 observed bit errors. Horizontal gap +0.020 dB.</td></tr>
+      <tr><td>Gain-fitted EVM at 6 dB</td><td>35.439%</td><td>35.489%</td><td>+0.14%</td><td>Noise is estimated on a finite sample. AGC and finite taps add small changes.</td></tr>
+      <tr><td>Differential penalty at 10<sup>−3</sup></td><td>0.545 dB</td><td>0.566 dB</td><td>+0.021 dB</td><td>The measured result is interpolated across the 6 and 8 dB runs.</td></tr>
+    </tbody></table></div>
+    <p>In a repeat we would collect more errors at 10 dB, take captures at multiple noise levels, and pair the software throughput benchmark with a timed Pluto loopback. We would also keep a separate known-symbol BER counter active when changing acquisition or decoder settings.</p>
+    <h3 class="sub-h">Contributions and tools</h3>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Participant or tool</th><th scope="col">Recorded contribution</th></tr></thead><tbody>
+      <tr><td>Mohammad Amin Khoshkam and Sobhan Yarmohammadi</td><td>Team members listed on the course archive. Individual effort allocations were unavailable in the run records.</td></tr>
+      <tr><td>Codex</td><td>Executed the virtual experiment, replayed I/Q, calculated the tables, and prepared the site and PDF.</td></tr>
+      <tr><td>GNU Radio, NumPy, SciPy, Matplotlib</td><td>Flowgraph implementation, signal processing, statistics and figures.</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="task" id="files">
+    <div class="section-heading"><span class="kicker">Files</span><h2>Captures, results and reproducible code</h2></div>
+    <ul class="bul small">
+      <li><b>Original captures</b> · <a href="../labs/lab-05/files/session2/qpsk-aligned-2s.cf32" download>Aligned, noise off</a> · <a href="../labs/lab-05/files/session2/qpsk-awgn-6db-2s.cf32" download>6 dB, after adder</a>.</li>
+      <li><b>Alignment and ambiguity</b> · <a href="../labs/lab-05/files/session2/qpsk-timing.csv">Timing sweep</a> · <a href="../labs/lab-05/files/session2/qpsk-phase.csv">Phase sweep</a> · <a href="../labs/lab-05/files/session2/qpsk-ambiguity.csv">Four rotations</a> · <a href="../labs/lab-05/files/session2/qpsk-grc-check.json">Original GRC cross-check</a>.</li>
+      <li><b>BER and rate</b> · <a href="../labs/lab-05/files/session2/qpsk-ber.csv">BER and EVM</a> · <a href="../labs/lab-05/files/session2/qpsk-ber-blocks.csv">Block counts</a> · <a href="../labs/lab-05/files/session2/qpsk-ideal-awgn.csv">Independent simulation</a> · <a href="../labs/lab-05/files/session2/qpsk-virtual-rate.csv">Host benchmark</a> · <a href="../labs/lab-05/files/session2/qpsk-decision-samples.npz">Decision samples</a>.</li>
+      <li><b>Reproduction</b> · <a href="../labs/lab-05/files/session2/lab05_qpsk_sim.grc">Supplied QPSK flowgraph</a> · <a href="../labs/lab-05/files/session2/lab05_qpsk_session.py">Simulation script</a> · <a href="../labs/lab-05/files/session2/lab05_qpsk_replay.py">I/Q replay</a> · <a href="../labs/lab-05/files/session2/qpsk-iq-replay.json">Replay results</a> · <a href="../labs/lab-05/files/session2/measurements.json">Settings, results and SHA-256 hashes</a>.</li>
+      <li><a href="../labs/lab-05/report/report_s2.pdf">Session 2 PDF</a> · <a href="report.html">Session 1 report</a> · <a href="prelab.html">Pre-lab</a>.</li>
+    </ul>
+  </section>
+  </div>
+</main>
+<footer><div class="container"><p><a href="../#lab-05">← SDR Lab</a> · <a href="report.html">Lab 05 Session 1</a> · <a href="prelab.html">Pre-lab</a></p></div></footer>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/sdr-scope.js"></script>
+<script src="ber-model.js"></script>
+</body>
+</html>

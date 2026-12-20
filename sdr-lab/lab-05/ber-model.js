@@ -36,7 +36,7 @@
     readout.textContent = `BER ${series.ber.toExponential(3)} · ${series.errors.toLocaleString('en')} errors / ${series.bits.toLocaleString('en')} bits`;
   }
 
-  fetch('img/report/ber-model.json')
+  fetch(explorer.dataset.source || 'img/report/ber-model.json')
     .then(response => {
       if (!response.ok) throw new Error('BER samples unavailable');
       return response.json();

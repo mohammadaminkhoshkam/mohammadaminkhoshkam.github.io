@@ -1,0 +1,42 @@
+[
+  {
+    "phase_deg": 0,
+    "tau": 0,
+    "differential": false,
+    "checker": [
+      0.0,
+      0.0
+    ],
+    "evm_percent": 0.485384002327919
+  },
+  {
+    "phase_deg": 0,
+    "tau": 2,
+    "differential": false,
+    "checker": [
+      0.0,
+      0.0
+    ],
+    "evm_percent": 28.448354721069336
+  },
+  {
+    "phase_deg": 90,
+    "tau": 0,
+    "differential": false,
+    "checker": [
+      0.49969998002052307,
+      0.5004900097846985
+    ],
+    "evm_percent": 0.4853934645652771
+  },
+  {
+    "phase_deg": 90,
+    "tau": 0,
+    "differential": true,
+    "checker": [
+      0.0,
+      0.0
+    ],
+    "evm_percent": 0.48601195216178894
+  }
+]

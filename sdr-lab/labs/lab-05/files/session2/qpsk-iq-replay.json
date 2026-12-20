@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "qpsk-aligned-2s.cf32",
+    "phase_deg": 1.8701550177853021e-06,
+    "tau": 0,
+    "symbols": 179800,
+    "decision_evm_percent": 0.48581457966000563,
+    "reference_evm_percent": 0.48581457966000563,
+    "gain_fitted_evm_percent": 0.4858170910796307,
+    "symbol_errors": 0
+  },
+  {
+    "filename": "qpsk-awgn-6db-2s.cf32",
+    "phase_deg": 0.05293000057697545,
+    "tau": 0,
+    "symbols": 179800,
+    "decision_evm_percent": 34.37808091385362,
+    "reference_evm_percent": 34.52970995891915,
+    "gain_fitted_evm_percent": 35.489251640443534,
+    "symbol_errors": 897
+  }
+]

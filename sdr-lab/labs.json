@@ -186,30 +186,38 @@
       "id": "lab-05",
       "number": 5,
       "title": "ASK, BPSK and QPSK Links",
-      "status": "in-progress",
+      "status": "done",
       "page": "lab-05/report.html",
       "pageLabel": "Open the Session 1 report →",
       "highlights": [
         {
-          "k": "BPSK design rate",
+          "k": "BPSK rate",
           "v": "100 kbit/s"
         },
         {
-          "k": "Matched EVM from raw I/Q",
+          "k": "QPSK rate",
+          "v": "200 kbit/s"
+        },
+        {
+          "k": "QPSK matched EVM",
           "v": "0.486%"
         },
         {
-          "k": "BPSK BER at 10 dB",
-          "v": "3.42 × 10⁻⁶"
+          "k": "Differential penalty at BER 10⁻³",
+          "v": "0.57 dB"
         }
       ],
-      "summary": "Session 1 combines BPSK timing and phase adjustment, differential coding, coherent and envelope ASK, controlled BER measurements in GNU Radio, and an independent replay of the raw simulated I/Q.",
+      "summary": "Two virtual sessions: ASK and BPSK carrier alignment, phase ambiguity and BER, followed by QPSK timing, differential encoding, BER/EVM and host throughput. Both reports include reproducible raw I/Q analysis.",
       "tasks": [
-        "Tables 5–8, answers to the session questions and the extension",
-        "BER curves, error counts, threshold tuning and confidence intervals",
-        "Original simulated I/Q, sample-rate sweep, flowgraph, PDF and reproduction scripts"
+        "Session 1: ASK/BPSK alignment, both ASK detectors and controlled BER",
+        "Session 2: QPSK timing, four phase ambiguities, BER/EVM and virtual rate challenge",
+        "Raw I/Q, flowgraphs, reproduction code and PDF reports for both sessions"
       ],
       "pages": [
+        {
+          "href": "lab-05/report2.html",
+          "label": "Lab report — session 2 (QPSK)"
+        },
         {
           "href": "lab-05/prelab.html",
           "label": "Pre-lab report — session 1"
