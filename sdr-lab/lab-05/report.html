@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 5 Report, Session 1 — ASK and BPSK</title>
+  <meta name="description" content="SDR Lab 5 session 1 report: simulated BPSK and ASK, manual carrier and timing alignment, differential encoding, noise injection, raw I/Q replay, and BER.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a12'/%3E%3Cpath d='M3 24h4l2-3 2 2 2-14 2 14 2-9 2 9 2-4 2 5h4' stroke='%235ee6ff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/sdr-theme.css">
+  <style>
+    .rep .section-heading { break-inside: avoid; break-after: avoid; }
+    .rep .figx img { width: 100%; }
+    #ber-explorer select { margin-left: .5em; padding: 5px 8px; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; }
+    #ber-canvas { display: block; width: 100%; height: auto; }
+    @media print {
+      .rep h2, .rep h3 { break-after: avoid; }
+      .rep p { orphans: 3; widows: 3; }
+      body.sdr { font-size: 9.9pt; }
+      .rep { line-height: 1.46; }
+      .rep .task { margin-top: 12px; padding-top: 10px; }
+      .rep .task h2 { margin: 3px 0 9px; }
+      .rep .sub-h { margin: 12px 0 4px; }
+      .rep .figx { margin: 7px 0 12px; }
+      .rep .figx img { max-height: 89mm; object-fit: contain; }
+      .rep .tbl-wrap { margin: 7px 0 11px; }
+      .rep .tbl th { white-space: normal; }
+      #summary .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #questions > p, #files { break-inside: avoid; }
+      #summary .kpi .n { white-space: nowrap; font-size: 1.06rem; }
+      .rep tr { break-inside: avoid; }
+    }
+    @page {
+      margin: 13mm;
+      @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; color: #5a6476; }
+    }
+  </style>
+</head>
+<body class="sdr">
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="../../"><span class="brand-mark">MK</span> M. A. Khoshkam</a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links">
+      <a href="../../">Home</a>
+      <a class="pill" href="../#lab-05">SDR Lab</a>
+      <a href="prelab.html">Pre-lab</a>
+      <a href="#questions">Questions</a>
+      <a href="#files">Files</a>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head scope strip">
+    <canvas data-scope data-fc="434" data-span="0.5" aria-hidden="true"></canvas>
+    <div class="container">
+      <a class="eyebrow" href="../#lab-05">← SDR Lab · Lab 05 · Session 1 report</a>
+      <h1>ASK and BPSK Links</h1>
+      <div class="course-meta">
+        <span><b>Team SDR:</b> Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+        <span><b>Course:</b> Software-Defined Radio Laboratory, Sharif University of Technology · Experiment 5</span>
+        <span><b>Session 1:</b> Simulated cable loopback · 1 MS/s · GNU Radio 3.10.12.0</span>
+        <span class="no-print"><a class="btn" href="../labs/lab-05/report/report_s1.pdf">Download PDF</a></span>
+      </div>
+      <nav class="toc" aria-label="Report sections">
+        <a href="#summary">Summary</a><a href="#setup">Setup</a><a href="#alignment">1 · Alignment</a><a href="#ambiguity">2 · Phase</a>
+        <a href="#ask">3 · ASK</a><a href="#ber">4 · BER</a><a href="#replay">I/Q replay</a><a href="#rate">Symbol rate</a>
+        <a href="#questions">Questions</a><a href="#prediction">Prediction vs measurement</a><a href="#files">Files</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="container lab-page rep">
+  <section class="task" id="summary">
+    <div class="section-heading"><span class="kicker">Summary</span><h2>Session 1 · ASK and BPSK</h2></div>
+    <div class="kpi">
+      <div class="card stat"><div class="n">100<i>kBaud</i></div><div class="l">Baseline at 1 MS/s and 10 samples per symbol.</div></div>
+      <div class="card stat"><div class="n">+80<i>°</i></div><div class="l">Reference carrier rotation, with the best sampling offset τ = 0.</div></div>
+      <div class="card stat"><div class="n">0.486<i>%</i></div><div class="l">RMS EVM after replaying the recorded BPSK with the receive matched filter.</div></div>
+      <div class="card stat"><div class="n">3.42 × 10<sup>−6</sup></div><div class="l">BPSK BER at 10 dB, with 89 errors in 26 million bits.</div></div>
+    </div>
+    <p>We used the supplied GNU Radio software loopback to align a BPSK receiver, demonstrate phase ambiguity and differential encoding, compare coherent and envelope ASK, and sweep the injected noise. At 8 dB, direct BER was 1.96 × 10<sup>−4</sup> for BPSK, 6.08 × 10<sup>−3</sup> for coherent ASK and 1.35 × 10<sup>−2</sup> for envelope ASK.</p>
+    <p class="callout"><b>Data provenance.</b> Session measurements and the two-second I/Q file come from the simulated cable path. In the BER section we compare these waveform runs against closed-form theory and an independent ideal AWGN simulation. The reported rate sweep characterizes the software link.</p>
+  </section>
+
+  <section class="task" id="setup">
+    <div class="section-heading"><span class="kicker">Setup</span><h2>GNU Radio signal path and test settings</h2></div>
+    <p>We ran GNU Radio 3.10.12.0 with the session flowgraph <code>lab05_bpsk_ask_sim.grc</code>. A PRBS-15 scrambler fed the symbol mapper, optional differential coder and transmit RRC. The software channel delayed the signal by 20 samples and rotated it by +80°. The receiver injected complex AWGN ahead of phase compensation and its RRC, selected one sample per symbol, applied AGC and made decisions on I for coherent detection or magnitude for envelope detection.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody>
+      <tr><td>Sample rate, sps and symbol rate</td><td>1 MS/s, 10 sps and 100 kBaud</td></tr>
+      <tr><td>Matched RRC pair</td><td>α = 0.35, span 11 symbols, 111 taps per side</td></tr>
+      <tr><td>Scrambler and Descrambler</td><td>Mask 0x4001, seed 0x7F and length 14</td></tr>
+      <tr><td>Channel and TX scale</td><td>20 samples, +80° and digital scale 0.5</td></tr>
+      <tr><td>Part 1 and Parts 2–3</td><td>Noise off for alignment. Then noise on at 17.5 dB.</td></tr>
+      <tr><td>Part 4</td><td>BPSK 4, 6, 8, 10 dB. ASK coherent and envelope 8, 10, 12 dB.</td></tr>
+      <tr><td>Pre-noise level</td><td>−6.05 dBFS BPSK and −6.04 dBFS ASK</td></tr>
+    </tbody></table></div>
+    <p>The noise amplitude is the complex RMS, σ = √(<i>P</i><sub>s</sub> · sps / γ) with γ = 10<sup>(E<sub>b</sub>/N<sub>0</sub>)dB/10</sup>. We measured <i>P</i><sub>s</sub> ahead of the noise adder separately for BPSK and ASK. The checker counts ones after the Descrambler, with a window of 100,000 bits. Direct BER compares decisions to the transmitted sequence after alignment.</p>
+  </section>
+
+  <section class="task" id="alignment">
+    <div class="section-heading"><span class="kicker">Part 1 · Table 5</span><h2>Manual BPSK alignment</h2></div>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Quantity</th><th scope="col">Recorded result</th></tr></thead><tbody>
+      <tr><td>RX level and gain</td><td>−6.05 dBFS. RF gain is outside the simulated path.</td></tr>
+      <tr><td>Best and worst sampling phase</td><td>τ = 0 and τ = 5 samples</td></tr>
+      <tr><td>Two aligned receiver rotations</td><td>+80° and −100°</td></tr>
+      <tr><td>BER reading in each aligned phase</td><td>0 / 200,000 at +80°. 200,000 / 200,000 at −100°.</td></tr>
+      <tr><td>Worst constellation</td><td>Broad real-axis spread and samples near zero</td></tr>
+      <tr><td>Recorded file</td><td><a href="../labs/lab-05/files/session1/Lab-05-Part-1-BPSK/lab05_bpsk_part1_2s.cf32">lab05_bpsk_part1_2s.cf32</a></td></tr>
+    </tbody></table></div>
+    <p>At τ = 0, the clusters sit at approximately ±1 after AGC. At τ = 5, samples reach the decision region between the two rails and the checker rises to 0.47703. The two aligned phases look nearly identical, since a half-turn swaps the physical points on the same axis. In each phase we scored 200,000 decisions after startup.</p>
+    <figure class="figx"><img src="img/report/constellations-and-histogram.png" alt="BPSK constellations at best and worst sample offset, the inverted aligned phase, and decision-variable histogram"><figcaption>Figure 1. Two aligned constellations with opposite bit labels, the worst timing offset, and the histogram of the real decision variable.</figcaption></figure>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">τ (samples)</th><th scope="col">RMS distance to nearest point</th><th scope="col">Checker reading</th></tr></thead><tbody>
+      <tr><td>0</td><td>0.49%</td><td>0</td></tr>
+      <tr><td>1</td><td>13.67%</td><td>0</td></tr>
+      <tr><td>2</td><td>28.93%</td><td>0</td></tr>
+      <tr><td>3</td><td>47.66%</td><td>0</td></tr>
+      <tr><td>4</td><td>67.75%</td><td>0.27729</td></tr>
+      <tr><td>5</td><td>77.94%</td><td>0.47703</td></tr>
+      <tr><td>6</td><td>67.76%</td><td>0.27738</td></tr>
+      <tr><td>7</td><td>47.67%</td><td>0</td></tr>
+      <tr><td>8</td><td>28.93%</td><td>0</td></tr>
+      <tr><td>9</td><td>13.67%</td><td>0</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/report/timing-sweep.png" alt="RMS constellation distance at all ten sampling offsets"><figcaption>Figure 2. Timing sweep at +80°. We used minimum RMS distance to the nearest ideal BPSK point as the alignment criterion.</figcaption></figure>
+  </section>
+
+  <section class="task" id="ambiguity">
+    <div class="section-heading"><span class="kicker">Part 2 · Table 6</span><h2>BPSK phase ambiguity and differential encoding</h2></div>
+    <p>Injected noise was on at the requested 17.5 dB. All offsets are relative to +80° and use τ = 0. Each populated cell uses 400,000 scored bits. A dash marks an unrequested differential setting.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Phase error</th><th scope="col">Checker · off</th><th scope="col">BER · off</th><th scope="col">Checker · on</th><th scope="col">BER · on</th></tr></thead><tbody>
+      <tr><td>0°</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>30°</td><td>0</td><td>0</td><td>—</td><td>—</td></tr>
+      <tr><td>60°</td><td>0</td><td>0</td><td>—</td><td>—</td></tr>
+      <tr><td>85°</td><td>0.36497</td><td>0.17717</td><td>—</td><td>—</td></tr>
+      <tr><td>95°</td><td>0.63261</td><td>0.82162</td><td>0.41401</td><td>0.29302</td></tr>
+      <tr><td>120°</td><td>1</td><td>1</td><td>—</td><td>—</td></tr>
+      <tr><td>180°</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/report/part2-bpsk-phase.png" alt="Constellations at 85 and 95 degrees with raw checker and reference BER versus phase"><figcaption>Figure 3. Around the ±90° coherent decision boundary, additive noise blurs the transition. A constant half-turn is removed by differential decoding.</figcaption></figure>
+    <p>At 180° differential coding moved the directly counted BER from 1 to 0. At 95° it reduced 0.82162 to 0.29303. The independent-decision approximation 2<i>p</i>(1 − <i>p</i>), with <i>p</i> = 0.82162, predicts 0.29317. This quantifies both removal of the persistent inversion and the cost of using two successive decisions.</p>
+  </section>
+
+  <section class="task" id="ask">
+    <div class="section-heading"><span class="kicker">Part 3 · Table 7</span><h2>Coherent and envelope ASK</h2></div>
+    <p>We kept noise on at 17.5 dB. At the aligned phase, the off and on medians after AGC were 0.006 and 1.843. Their midpoint was 0.924, giving a fixed setting of 0.90 on the 0.05-step control. Differential coding was off. The checker and direct BER use 400,000 decisions per setting.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Detector</th><th scope="col">Phase error</th><th scope="col">Threshold</th><th scope="col">Checker reading</th><th scope="col">Direct BER</th></tr></thead><tbody>
+      <tr><td>Coherent</td><td>0°</td><td>0.90</td><td>0</td><td>0</td></tr>
+      <tr><td>Coherent</td><td>45°</td><td>0.90</td><td>8.625 × 10<sup>−4</sup></td><td>2.875 × 10<sup>−4</sup></td></tr>
+      <tr><td>Coherent</td><td>60°</td><td>0.90</td><td>0.36779</td><td>0.21571</td></tr>
+      <tr><td>Coherent</td><td>90°</td><td>0.90</td><td>0</td><td>0.50008</td></tr>
+      <tr><td>Envelope</td><td>90°</td><td>0.90</td><td>0</td><td>0</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/report/part3-ask-detectors.png" alt="ASK alignment and 90 degree constellation with histograms for coherent and envelope decision metrics"><figcaption>Figure 4. At 90°, the coherent projection loses the on level. Magnitude detection retains the two levels.</figcaption></figure>
+    <p class="callout"><b>Checker failure at 90°.</b> The coherent detector returned 400,000 zeros. The Descrambler also returned all zeros, while direct comparison found 200,033 errors (BER 0.50008). With envelope detection at the same phase, direct comparison counted zero errors in 400,000 bits.</p>
+  </section>
+
+  <section class="task" id="ber">
+    <div class="section-heading"><span class="kicker">Part 4 · Table 8</span><h2>Calibrated noise and BER sweep</h2></div>
+    <p>We restored the aligned phase and switched off differential coding. The complete sweep includes the optional BPSK point at 10 dB. Every point uses 10 to 260 consecutive 100,000-bit checker windows after startup. For each ASK detector and noise level we selected a threshold on two million separate training bits. We minimized the raw checker output among thresholds with 35–65% ones on that balanced training stream, excluding saturated all-zero and all-one decisions.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Modulation</th><th scope="col">dB</th><th scope="col">Threshold</th><th scope="col">Checker reading</th><th scope="col">Checker / 3</th><th scope="col">Direct BER</th><th scope="col">Theory</th></tr></thead><tbody>
+      <tr><td>BPSK</td><td>4</td><td>0.00</td><td>0.037124</td><td>0.012375</td><td>0.012698</td><td>0.012501</td></tr>
+      <tr><td>BPSK</td><td>6</td><td>0.00</td><td>0.007368</td><td>0.002456</td><td>0.002468</td><td>0.0023883</td></tr>
+      <tr><td>BPSK</td><td>8</td><td>0.00</td><td>5.880 × 10<sup>−4</sup></td><td>1.960 × 10<sup>−4</sup></td><td>1.960 × 10<sup>−4</sup></td><td>1.909 × 10<sup>−4</sup></td></tr>
+      <tr><td>BPSK</td><td>10</td><td>0.00</td><td>1.027 × 10<sup>−5</sup></td><td>3.423 × 10<sup>−6</sup></td><td>3.423 × 10<sup>−6</sup></td><td>3.872 × 10<sup>−6</sup></td></tr>
+      <tr><td>ASK coherent</td><td>8</td><td>0.80</td><td>0.018045</td><td>0.0060148</td><td>0.0060815</td><td>0.0060044</td></tr>
+      <tr><td>ASK coherent</td><td>10</td><td>0.85</td><td>0.0025755</td><td>8.585 × 10<sup>−4</sup></td><td>8.595 × 10<sup>−4</sup></td><td>7.827 × 10<sup>−4</sup></td></tr>
+      <tr><td>ASK coherent</td><td>12</td><td>0.85</td><td>1.275 × 10<sup>−4</sup></td><td>4.250 × 10<sup>−5</sup></td><td>4.250 × 10<sup>−5</sup></td><td>3.430 × 10<sup>−5</sup></td></tr>
+      <tr><td>ASK envelope</td><td>8</td><td>0.95</td><td>0.03951</td><td>0.01317</td><td>0.01352</td><td>0.013325</td></tr>
+      <tr><td>ASK envelope</td><td>10</td><td>0.95</td><td>0.005927</td><td>0.0019757</td><td>0.001984</td><td>0.0019128</td></tr>
+      <tr><td>ASK envelope</td><td>12</td><td>0.95</td><td>3.510 × 10<sup>−4</sup></td><td>1.170 × 10<sup>−4</sup></td><td>1.170 × 10<sup>−4</sup></td><td>9.284 × 10<sup>−5</sup></td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl small"><caption>Counts, uncertainty and horizontal implementation gap</caption><thead><tr><th scope="col">Modulation and dB</th><th scope="col">Errors / bits</th><th scope="col">Approx. 95% BER interval</th><th scope="col">Ideal AWGN Monte Carlo BER</th><th scope="col">Gap (dB)</th></tr></thead><tbody>
+      <tr><td>BPSK · 4</td><td>12,698 / 1,000,000</td><td>0.01248 – 0.012919</td><td>0.012497</td><td>+0.023</td></tr>
+      <tr><td>BPSK · 6</td><td>2,468 / 1,000,000</td><td>0.0023726 – 0.0025672</td><td>0.0024103</td><td>+0.033</td></tr>
+      <tr><td>BPSK · 8</td><td>392 / 2,000,000</td><td>1.775 × 10<sup>−4</sup> – 2.164 × 10<sup>−4</sup></td><td>1.917 × 10<sup>−4</sup></td><td>+0.017</td></tr>
+      <tr><td>BPSK · 10</td><td>89 / 26,000,000</td><td>2.782 × 10<sup>−6</sup> – 4.212 × 10<sup>−6</sup></td><td>2.875 × 10<sup>−6</sup></td><td>-0.051</td></tr>
+      <tr><td>ASK coherent · 8</td><td>12,163 / 2,000,000</td><td>0.0059747 – 0.0061902</td><td>0.0059806</td><td>+0.016</td></tr>
+      <tr><td>ASK coherent · 10</td><td>1,719 / 2,000,000</td><td>8.198 × 10<sup>−4</sup> – 9.011 × 10<sup>−4</sup></td><td>8.041 × 10<sup>−4</sup></td><td>+0.075</td></tr>
+      <tr><td>ASK coherent · 12</td><td>85 / 2,000,000</td><td>3.437 × 10<sup>−5</sup> – 5.255 × 10<sup>−5</sup></td><td>3.575 × 10<sup>−5</sup></td><td>+0.112</td></tr>
+      <tr><td>ASK envelope · 8</td><td>27,040 / 2,000,000</td><td>0.013361 – 0.013681</td><td>0.01327</td><td>+0.019</td></tr>
+      <tr><td>ASK envelope · 10</td><td>3,968 / 2,000,000</td><td>0.0019233 – 0.0020466</td><td>0.0019341</td><td>+0.031</td></tr>
+      <tr><td>ASK envelope · 12</td><td>234 / 2,000,000</td><td>1.029 × 10<sup>−4</sup> – 1.330 × 10<sup>−4</sup></td><td>8.650 × 10<sup>−5</sup></td><td>+0.125</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/report/part4-ber-curves.png" alt="BER theory, GNU Radio waveform measurements with 95 percent intervals, checker divided by three, and independent AWGN simulation"><figcaption>Figure 5. Direct GNU Radio BER (circles), checker reading divided by three (plus), and independent ideal AWGN simulation on eight million bits per setting (crosses). Coherent theory uses the Gaussian Q function. Envelope theory uses the optimal Rayleigh/Rice threshold. Vertical bars show approximate 95% Wilson intervals.</figcaption></figure>
+    <figure class="figx"><img src="img/report/part4-bpsk-constellations.png" alt="BPSK decision constellations at 4, 6, 8 and 10 dB"><figcaption>Figure 6. The four saved BPSK constellations. At 4 dB the clusters extend close to the zero threshold. The most tightly grouped samples are at 10 dB.</figcaption></figure>
+    <div class="callout no-print" id="ber-explorer" hidden>
+      <label for="ber-level"><b>BPSK E<sub>b</sub>/N<sub>0</sub></b></label>
+      <select id="ber-level"><option value="4">4 dB</option><option value="6">6 dB</option><option value="8" selected>8 dB</option><option value="10">10 dB</option></select>
+      <p id="ber-readout" aria-live="polite"></p>
+      <canvas id="ber-canvas" width="720" height="285" aria-label="Selected BPSK decision constellation"></canvas>
+    </div>
+  </section>
+
+  <section class="task" id="replay">
+    <div class="section-heading"><span class="kicker">Raw I/Q analysis</span><h2>Independent replay and EVM</h2></div>
+    <p>The original 2.000 s complex-float capture contains 2,000,000 samples before RX rotation and filtering. The angle of the squared samples recovered the BPSK axis at +80.000°. We rotated the recording, applied a 111-tap receive RRC, removed the known delay and used phase 0 at the symbol sampler. EVM is 100 times the RMS symbol error after removing one fitted complex gain, relative to the RMS of the known ideal ±1 symbols. We scored 199,800 steady-state samples per trace.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Quantity</th><th scope="col">Prediction or saved reference</th><th scope="col">Independent I/Q replay</th></tr></thead><tbody>
+      <tr><td>RX power</td><td>−6.0523 dBFS, flowgraph RMS stream</td><td>−6.0522 dBFS</td></tr>
+      <tr><td>Axis and decision phase</td><td>+80°, τ = 0</td><td>+80.000°, τ = 0 after matched filter</td></tr>
+      <tr><td>RMS EVM after TX RRC only</td><td>TX pulse has residual ISI</td><td>13.626% at τ = 5</td></tr>
+      <tr><td>RMS EVM after TX + RX RRC</td><td>0.486% from live AGC samples</td><td>0.486%, 0 / 199,800 sign errors</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/report/part1-iq-replay.png" alt="Constellations from the recorded I/Q before and after the receive root raised cosine filter"><figcaption>Figure 7. Both constellations come from the saved raw stream. Each is sampled at its own decision phase. Adding the matched filter reduces replay EVM from 13.626% to 0.486%.</figcaption></figure>
+    <p>The capture width containing 99% of its power around DC is 116.21 kHz (Welch PSD). The ideal two-sided RRC support at 100 kBaud is 135 kHz. These widths describe different criteria. GNU Radio’s live symbol sink displays the constellation. The 0.486% comparison value comes from the saved decision samples after the flowgraph AGC, using distance to the ideal ±1 points.</p>
+  </section>
+
+  <section class="task" id="rate">
+    <div class="section-heading"><span class="kicker">Session challenge</span><h2>How symbol rate affects the link</h2></div>
+    <p>The handout requests a rate study in the report. We added a controlled software sweep at 1 MS/s, α = 0.35 and 6 dB. We kept E<sub>b</sub>/N<sub>0</sub> fixed by recalibrating the noise amplitude for each sps and counted one million bits per row.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">sps</th><th scope="col">Symbol rate (kBaud)</th><th scope="col">RRC taps</th><th scope="col">τ</th><th scope="col">Ideal RF width (kHz)</th><th scope="col">Direct BER</th><th scope="col">Errors / bits</th></tr></thead><tbody>
+      <tr><td>5</td><td>200</td><td>57</td><td>0</td><td>270.0</td><td>0.017069</td><td>17,069 / 1,000,000</td></tr>
+      <tr><td>5</td><td>200</td><td>57</td><td>1</td><td>270.0</td><td>0.00226</td><td>2,260 / 1,000,000</td></tr>
+      <tr><td>10</td><td>100</td><td>111</td><td>0</td><td>135.0</td><td>0.002468</td><td>2,468 / 1,000,000</td></tr>
+      <tr><td>20</td><td>50</td><td>221</td><td>0</td><td>67.5</td><td>0.002428</td><td>2,428 / 1,000,000</td></tr>
+    </tbody></table></div>
+    <p>At 5 sps the requested 56 RRC taps become 57 in GNU Radio. The combined delay is then 76 samples including the channel delay, so the correct sample phase is 1. At 200 kBaud, correcting that one sample moved BER from 0.01707 to 0.00226. After timing alignment the three rates were close to the theoretical BPSK value 0.002388. Higher rates use wider occupied support and a one-sample timing error covers a larger fraction of a symbol.</p>
+  </section>
+
+  <section class="task" id="questions">
+    <div class="section-heading"><span class="kicker">Questions</span><h2>Answers to the session questions</h2></div>
+    <h3 class="sub-h" id="q1">1 · Why do τ and phase stay fixed?</h3>
+    <p>The software loopback applies one fixed delay and phase. A cabled link on a single radio also shares reference clocks. With two free-running radios, carrier frequency offset produces a linearly changing phase and sample-clock offset makes the sampling instant drift across the symbol.</p>
+    <h3 class="sub-h" id="q2">2 · What is the timing resolution?</h3>
+    <p>At 1 MS/s each step is 1 µs. A symbol lasts 10 µs, so the step is 10% of T<sub>s</sub>, with a worst-case quantization error of half a step. Higher oversampling or an interpolating timing recovery loop provides finer adjustment.</p>
+    <h3 class="sub-h" id="q3">3 · Why does the checker jump near 90°?</h3>
+    <p>For noiseless BPSK, projecting onto I multiplies the measured signal by cos θ, so the sign flips as θ crosses 90°. At 90° the ideal projection is zero and noise dominates. At 17.5 dB this produced intermediate checker readings of 0.365 at 85° and 0.633 at 95°.</p>
+    <h3 class="sub-h" id="q4">4 · What can differential coding correct?</h3>
+    <p>XORing two successive encoded decisions cancels a fixed inversion. It also makes an isolated encoded decision error affect two decoded bits. A 60° phase error still halves the projected signal amplitude and costs approximately 6 dB of decision margin. This is separate from inversion cancellation.</p>
+    <h3 class="sub-h" id="q5">5 · What does envelope detection trade for phase independence?</h3>
+    <p>Magnitude is invariant under rotation. With complex AWGN, the magnitude for off symbols is Rayleigh-distributed and for on symbols it is Rician. The overlap in the presence of quadrature noise increased the required E<sub>b</sub>/N<sub>0</sub> by about 0.71 dB over coherent ASK at BER 10<sup>−3</sup> in theory.</p>
+    <h3 class="sub-h" id="q6">6 · What is the role of AGC?</h3>
+    <p>ASK’s threshold follows the absolute on and off amplitude levels. AGC stabilizes the scale and the threshold. In aligned BPSK a positive gain leaves the sign of each decision sample unchanged, so the zero boundary keeps its position.</p>
+    <h3 class="sub-h" id="q7">7 · How large is the BPSK implementation gap?</h3>
+    <p>The 4, 6, 8 and 10 dB points have signed horizontal gaps of +0.023, +0.033, +0.017 and −0.051 dB respectively. The 10 dB theoretical BER is inside the 95% interval [2.78, 4.21] × 10<sup>−6</sup>. Finite burst counts, residual ISI from the finite RRC, and noise/RMS calibration affect the estimates. The worst timing example in the rate study demonstrates a separate ISI contribution.</p>
+    <h3 class="sub-h" id="q8">8 · How much farther right are the ASK curves?</h3>
+    <p>At BER 10<sup>−3</sup>, interpolation on log BER gives 6.71 dB (BPSK), 9.85 dB (coherent ASK) and 10.48 dB (envelope ASK). The measured penalties are about 3.13 dB and 3.77 dB. The theoretical penalties are 3.01 and 3.72 dB. The Rayleigh/Rice likelihood crossing depends on noise power. The coherent midpoint is fixed for ideal equal-variance Gaussian observations with fixed means, while AGC changes the observed scale and allows a different optimal slider setting in the waveform run.</p>
+    <h3 class="sub-h" id="q9">9 · Extension: why can QPSK double the bit rate at the same BER?</h3>
+    <p>Coherent Gray-coded QPSK carries two independent BPSK decisions on I and Q, with E<sub>b</sub> per dimension. Each bit has the same decision distance relative to N<sub>0</sub> as coherent BPSK. At a fixed symbol rate and roll-off the ideal bandwidth is the same. QPSK carries two bits per symbol and requires twice the energy per symbol to keep E<sub>b</sub> fixed. The guide lists questions 1–9 for Session 1, prints prompts 1–8 in its four procedures, and gives this extension in the reporting section.</p>
+  </section>
+
+  <section class="task" id="prediction">
+    <div class="section-heading"><span class="kicker">Discussion</span><h2>Prediction versus measurement</h2></div>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Quantity</th><th scope="col">Prediction</th><th scope="col">Measurement</th><th scope="col">Relative error or offset</th><th scope="col">Interpretation</th></tr></thead><tbody>
+      <tr><td>Level before noise</td><td>−6.02 dBFS, amplitude 0.5 and unit-power reference</td><td>−6.052 dBFS</td><td>−0.73% in power</td><td>RRC gain convention and finite pulse energy give −0.032 dB.</td></tr>
+      <tr><td>Matched BPSK carrier rotation</td><td>+80° channel rotation</td><td>+80.000° in I/Q replay</td><td><0.001°</td><td>Second-moment BPSK phase estimate.</td></tr>
+      <tr><td>BPSK direct BER, 85° and 17.5 dB</td><td>0.17767</td><td>0.17717</td><td>-0.28%</td><td>The real-axis decision margin is scaled by cos 85°.</td></tr>
+      <tr><td>Matched EVM</td><td>0.486277% after live AGC</td><td>0.485776% with a constant fitted gain</td><td>-0.10%</td><td>Gain normalization and selected time interval differ.</td></tr>
+      <tr><td>BPSK BER at 8 dB</td><td>1.909 × 10<sup>−4</sup></td><td>1.960 × 10<sup>−4</sup></td><td>+2.67%</td><td>Horizontal gap +0.017 dB</td></tr>
+      <tr><td>ASK coherent BER at 8 dB</td><td>0.0060044</td><td>0.0060815</td><td>+1.28%</td><td>Horizontal gap +0.016 dB</td></tr>
+      <tr><td>ASK envelope BER at 8 dB</td><td>0.013325</td><td>0.01352</td><td>+1.46%</td><td>Horizontal gap +0.019 dB</td></tr>
+    </tbody></table></div>
+    <p>To repeat this lab we would log direct PRBS comparison alongside the Descrambler readout, reserve longer runs for low-BER points, and record the selected sample phase after each rate change. The 90° ASK saturation shows why a clean-looking checker alone needs a decision-stream check.</p>
+    <h3 class="sub-h">Contributions and tools</h3>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Participant or tool</th><th scope="col">Recorded contribution</th></tr></thead><tbody>
+      <tr><td>Mohammad Amin Khoshkam and Sobhan Yarmohammadi</td><td>Team members listed on the pre-lab and report. Individual workload allocations were unavailable in the run records.</td></tr>
+      <tr><td>Codex</td><td>Executed the software tests, replayed I/Q, calculated the tables, and prepared the HTML and PDF.</td></tr>
+      <tr><td>GNU Radio, NumPy, SciPy and Matplotlib</td><td>Flowgraph execution, numerical analysis and figures.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="task" id="files">
+    <div class="section-heading"><span class="kicker">Files</span><h2>Raw capture, measurements and source files</h2></div>
+    <ul class="bul small">
+      <li><a href="../labs/lab-05/files/session1/Lab-05-Part-1-BPSK/lab05_bpsk_part1_2s.cf32" download>Download the original two-second I/Q recording</a> (2,000,000 little-endian complex float32 samples, 16 MB). <a href="../labs/lab-05/files/session1/flowgraph/lab05_bpsk_ask_sim.grc">Supplied GNU Radio Companion flowgraph</a>.</li>
+      <li><b>Part 1</b> · <a href="../labs/lab-05/files/session1/Lab-05-Part-1-BPSK/timing-sweep.csv">Timing sweep</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-1-BPSK/phase-check.csv">Phase checks</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-1-BPSK/measurements.json">Settings and capture hash</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-1-BPSK/ber-blocks.csv">Checker counts</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-1-BPSK/run_bpsk_part1.py">Reproduction script</a>.</li>
+      <li><b>Parts 2–3</b> · <a href="../labs/lab-05/files/session1/Lab-05-Parts-2-3/part2-bpsk-phase.csv">BPSK phase data</a> · <a href="../labs/lab-05/files/session1/Lab-05-Parts-2-3/part3-ask-detectors.csv">ASK detector data</a> · <a href="../labs/lab-05/files/session1/Lab-05-Parts-2-3/measurements.json">Settings</a> · <a href="../labs/lab-05/files/session1/Lab-05-Parts-2-3/ber-blocks.csv">Checker and direct counts</a> · <a href="../labs/lab-05/files/session1/Lab-05-Parts-2-3/run_parts2_3.py">Reproduction script</a>.</li>
+      <li><b>Part 4</b> · <a href="../labs/lab-05/files/session1/Lab-05-Part-4-BER/part4-ber-table.csv">BER table</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-4-BER/part4-ber-blocks.csv">All 420 checker windows</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-4-BER/part4-ask-threshold-search.csv">Threshold search</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-4-BER/part4-bpsk-decision-samples.npz">Decision samples</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-4-BER/measurements.json">Settings</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-4-BER/grc-cross-check.json">Generated flowgraph cross-check</a> · <a href="../labs/lab-05/files/session1/Lab-05-Part-4-BER/run_part4.py">Reproduction script</a>.</li>
+      <li><b>Report analysis</b> · <a href="../labs/lab-05/files/session1/lab05_session1_replay.py">I/Q replay and rate sweep</a> · <a href="../labs/lab-05/files/session1/replay-and-rate.json">Replay results</a> · <a href="../labs/lab-05/files/session1/symbol-rate-sweep.csv">Rate data</a> · <a href="../labs/lab-05/files/session1/lab05_session1_ber_comparison.py">Independent BER comparison</a> · <a href="../labs/lab-05/files/session1/ideal-awgn.csv">Monte Carlo counts</a>.</li>
+      <li><a href="../labs/lab-05/report/report_s1.pdf">Report PDF</a> · <a href="prelab.html">Pre-lab derivations</a>.</li>
+    </ul>
+  </section>
+  </div>
+</main>
+<footer><div class="container"><p><a href="../#lab-05">← SDR Lab</a> · <a href="prelab.html">Lab 05 pre-lab</a></p></div></footer>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/sdr-scope.js"></script>
+<script src="ber-model.js"></script>
+</body>
+</html>

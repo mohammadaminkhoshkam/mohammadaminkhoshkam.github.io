@@ -1,0 +1,56 @@
+{
+  "gnu_radio": "3.10.12.0",
+  "origin": "Offline BPSK branch of lab05_bpsk_ask_sim.grc",
+  "sample_rate_hz": 1000000,
+  "samples_per_symbol": 10,
+  "symbol_rate_hz": 100000,
+  "rolloff": 0.35,
+  "rrc_span_symbols": 11,
+  "rrc_taps": 111,
+  "digital_tx_amplitude": 0.5,
+  "channel_delay_samples": 20,
+  "channel_phase_deg": 80,
+  "threshold": 0,
+  "differential_enabled": false,
+  "injected_noise_enabled": false,
+  "hardware_rx_gain_db": null,
+  "level_dbfs": -6.052245140075684,
+  "gui_meter_equivalent_dbfs": -6.052314758300781,
+  "suggested_sig_db": -6.05,
+  "estimated_constellation_axis_deg": 79.99999237060547,
+  "best_tau": 0,
+  "worst_tau": 5,
+  "decision_startup_skip_symbols": 10000,
+  "discarded_checker_blocks": 1,
+  "phase_test": [
+    {
+      "tau_samples": 0,
+      "receiver_phase_deg": 80,
+      "rms_constellation_error_pct": 0.4862773306684769,
+      "abs_i_p05": 0.9922797083854675,
+      "abs_i_median": 0.9999832510948181,
+      "bits_after_startup": 200000,
+      "checker_ones": 0,
+      "ber_reading": 0.0
+    },
+    {
+      "tau_samples": 0,
+      "receiver_phase_deg": -100,
+      "rms_constellation_error_pct": 0.48627733072483986,
+      "abs_i_p05": 0.9922797083854675,
+      "abs_i_median": 0.9999832510948181,
+      "bits_after_startup": 200000,
+      "checker_ones": 200000,
+      "ber_reading": 1.0
+    }
+  ],
+  "iq": {
+    "filename": "lab05_bpsk_part1_2s.cf32",
+    "samples": 2000000,
+    "bytes": 16000000,
+    "duration_s": 2.0,
+    "skip_samples": 1000000,
+    "format": "little-endian complex float32 (I, Q)",
+    "sha256": "feb09e69ed3d5f652f1c0501fcef758480221805c8e48d29a1923a9f6abcbd16"
+  }
+}

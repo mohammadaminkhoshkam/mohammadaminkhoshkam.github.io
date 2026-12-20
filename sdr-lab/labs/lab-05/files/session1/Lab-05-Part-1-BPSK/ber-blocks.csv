@@ -1,0 +1,5 @@
+receiver_phase_deg,tau_samples,block_after_startup,checked_bits,checker_ones,ber_reading
+80,0,1,100000,0,0.0
+80,0,2,100000,0,0.0
+-100,0,1,100000,100000,1.0
+-100,0,2,100000,100000,1.0

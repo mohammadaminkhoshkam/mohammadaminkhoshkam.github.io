@@ -187,28 +187,33 @@
       "number": 5,
       "title": "ASK, BPSK and QPSK Links",
       "status": "in-progress",
-      "page": "lab-05/prelab.html",
-      "pageLabel": "Open the pre-lab report →",
+      "page": "lab-05/report.html",
+      "pageLabel": "Open the Session 1 report →",
       "highlights": [
         {
           "k": "BPSK design rate",
           "v": "100 kbit/s"
         },
         {
-          "k": "Coherent OOK energy penalty",
-          "v": "3.01 dB"
+          "k": "Matched EVM from raw I/Q",
+          "v": "0.486%"
         },
         {
-          "k": "QPSK EVM after RX RRC (offline)",
-          "v": "0.153%"
+          "k": "BPSK BER at 10 dB",
+          "v": "3.42 × 10⁻⁶"
         }
       ],
-      "summary": "Session 1 pre-lab for ASK and BPSK: error probability, coherent and envelope detection, differential encoding, link and noise design, and BPSK and QPSK constellations with GNU Radio.",
+      "summary": "Session 1 combines BPSK timing and phase adjustment, differential coding, coherent and envelope ASK, controlled BER measurements in GNU Radio, and an independent replay of the raw simulated I/Q.",
       "tasks": [
-        "All six theory questions and the four design entries",
-        "Semilog BER curves from 0 to 14 dB with Monte Carlo checks",
-        "Two constellation-mapping methods, RRC roll-off and matched-filter recovery",
-        "Downloadable pre-report, flowgraphs, simulation code and numerical results"
+        "Tables 5–8, answers to the session questions and the extension",
+        "BER curves, error counts, threshold tuning and confidence intervals",
+        "Original simulated I/Q, sample-rate sweep, flowgraph, PDF and reproduction scripts"
+      ],
+      "pages": [
+        {
+          "href": "lab-05/prelab.html",
+          "label": "Pre-lab report — session 1"
+        }
       ]
     }
   ]
