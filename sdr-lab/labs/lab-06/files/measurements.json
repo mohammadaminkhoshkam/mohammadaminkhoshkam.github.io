@@ -1,0 +1,878 @@
+{
+  "gnu_radio": "3.10.12.0",
+  "uniform": [
+    {
+      "bits": 2,
+      "full_scale_theory": 13.80211241711606,
+      "peak_0_9_theory": 12.886962605902557,
+      "native_sqnr_db": 12.510141528879835,
+      "python_sqnr_db": 9.91960017906817
+    },
+    {
+      "bits": 3,
+      "full_scale_theory": 19.822712330395685,
+      "peak_0_9_theory": 18.907562519182182,
+      "native_sqnr_db": 17.998596626640506,
+      "python_sqnr_db": 17.594517524748383
+    },
+    {
+      "bits": 4,
+      "full_scale_theory": 25.84331224367531,
+      "peak_0_9_theory": 24.928162432461807,
+      "native_sqnr_db": 25.51401141684724,
+      "python_sqnr_db": 25.51401141684724
+    },
+    {
+      "bits": 5,
+      "full_scale_theory": 31.86391215695493,
+      "peak_0_9_theory": 30.94876234574143,
+      "native_sqnr_db": 30.955850834759254,
+      "python_sqnr_db": 30.955850834759254
+    },
+    {
+      "bits": 6,
+      "full_scale_theory": 37.88451207023456,
+      "peak_0_9_theory": 36.969362259021054,
+      "native_sqnr_db": 36.874765525621434,
+      "python_sqnr_db": 36.874765525621434
+    },
+    {
+      "bits": 7,
+      "full_scale_theory": 43.90511198351418,
+      "peak_0_9_theory": 42.98996217230068,
+      "native_sqnr_db": 42.743757181809414,
+      "python_sqnr_db": 42.743757181809414
+    },
+    {
+      "bits": 8,
+      "full_scale_theory": 49.92571189679381,
+      "peak_0_9_theory": 49.010562085580304,
+      "native_sqnr_db": 49.149071186956874,
+      "python_sqnr_db": 49.149071186956874
+    },
+    {
+      "bits": 9,
+      "full_scale_theory": 55.94631181007343,
+      "peak_0_9_theory": 55.03116199885993,
+      "native_sqnr_db": 55.02711356553161,
+      "python_sqnr_db": 55.02711356553161
+    },
+    {
+      "bits": 10,
+      "full_scale_theory": 61.96691172335305,
+      "peak_0_9_theory": 61.05176191213955,
+      "native_sqnr_db": 61.04471935257885,
+      "python_sqnr_db": 61.04471935257885
+    },
+    {
+      "bits": 11,
+      "full_scale_theory": 67.98751163663268,
+      "peak_0_9_theory": 67.07236182541918,
+      "native_sqnr_db": 67.0390401431901,
+      "python_sqnr_db": 67.0390401431901
+    },
+    {
+      "bits": 12,
+      "full_scale_theory": 74.0081115499123,
+      "peak_0_9_theory": 73.0929617386988,
+      "native_sqnr_db": 73.06629994361201,
+      "python_sqnr_db": 73.06629994361201
+    },
+    {
+      "bits": 13,
+      "full_scale_theory": 80.02871146319193,
+      "peak_0_9_theory": 79.11356165197843,
+      "native_sqnr_db": 79.04936680110309,
+      "python_sqnr_db": 79.04936680110309
+    },
+    {
+      "bits": 14,
+      "full_scale_theory": 86.04931137647155,
+      "peak_0_9_theory": 85.13416156525805,
+      "native_sqnr_db": 85.22617809051692,
+      "python_sqnr_db": 85.22618650538156
+    },
+    {
+      "bits": 15,
+      "full_scale_theory": 92.06991128975118,
+      "peak_0_9_theory": 91.15476147853768,
+      "native_sqnr_db": 91.11597557650968,
+      "python_sqnr_db": 91.11597557650968
+    },
+    {
+      "bits": 16,
+      "full_scale_theory": 98.0905112030308,
+      "peak_0_9_theory": 97.1753613918173,
+      "native_sqnr_db": 97.1900522428077,
+      "python_sqnr_db": 97.19008811889638
+    }
+  ],
+  "companding": [
+    {
+      "level_dbfs": -60,
+      "uniform_db": 0.0,
+      "ulaw_db": 20.59694092741097,
+      "alaw_db": -8.872036079687977,
+      "uniform_theory_db": -10.074288103206193
+    },
+    {
+      "level_dbfs": -59,
+      "uniform_db": 0.0,
+      "ulaw_db": 19.991221741412584,
+      "alaw_db": -7.3683228388544695,
+      "uniform_theory_db": -9.074288103206193
+    },
+    {
+      "level_dbfs": -58,
+      "uniform_db": 0.0,
+      "ulaw_db": 22.554417889720725,
+      "alaw_db": -5.87633525508049,
+      "uniform_theory_db": -8.074288103206193
+    },
+    {
+      "level_dbfs": -57,
+      "uniform_db": 0.0,
+      "ulaw_db": 22.55534338726914,
+      "alaw_db": -4.371448059422183,
+      "uniform_theory_db": -7.074288103206193
+    },
+    {
+      "level_dbfs": -56,
+      "uniform_db": 0.0,
+      "ulaw_db": 23.19177074488909,
+      "alaw_db": -2.872726593396369,
+      "uniform_theory_db": -6.074288103206193
+    },
+    {
+      "level_dbfs": -55,
+      "uniform_db": 0.0,
+      "ulaw_db": 25.302290747725902,
+      "alaw_db": -1.3898644263228923,
+      "uniform_theory_db": -5.074288103206193
+    },
+    {
+      "level_dbfs": -54,
+      "uniform_db": 0.0,
+      "ulaw_db": 26.3959287409743,
+      "alaw_db": 0.10048425626560546,
+      "uniform_theory_db": -4.074288103206193
+    },
+    {
+      "level_dbfs": -53,
+      "uniform_db": 0.0,
+      "ulaw_db": 27.35469465487091,
+      "alaw_db": 1.593828049285114,
+      "uniform_theory_db": -3.074288103206193
+    },
+    {
+      "level_dbfs": -52,
+      "uniform_db": 0.0,
+      "ulaw_db": 28.219866786281166,
+      "alaw_db": 3.064418160752111,
+      "uniform_theory_db": -2.074288103206193
+    },
+    {
+      "level_dbfs": -51,
+      "uniform_db": 0.0,
+      "ulaw_db": 28.26894817718051,
+      "alaw_db": 4.570455078622726,
+      "uniform_theory_db": -1.074288103206193
+    },
+    {
+      "level_dbfs": -50,
+      "uniform_db": 0.0,
+      "ulaw_db": 30.00858616360576,
+      "alaw_db": 6.034655322231183,
+      "uniform_theory_db": -0.07428810320619306
+    },
+    {
+      "level_dbfs": -49,
+      "uniform_db": 0.0,
+      "ulaw_db": 30.332561748701586,
+      "alaw_db": 7.512948193466671,
+      "uniform_theory_db": 0.9257118967938069
+    },
+    {
+      "level_dbfs": -48,
+      "uniform_db": 0.04900999340639439,
+      "ulaw_db": 30.01907807609378,
+      "alaw_db": 8.974972750556013,
+      "uniform_theory_db": 1.925711896793807
+    },
+    {
+      "level_dbfs": -47,
+      "uniform_db": 0.8942869354091965,
+      "ulaw_db": 29.857471876693204,
+      "alaw_db": 10.485243953412526,
+      "uniform_theory_db": 2.925711896793807
+    },
+    {
+      "level_dbfs": -46,
+      "uniform_db": 2.150216528510293,
+      "ulaw_db": 30.740142649854715,
+      "alaw_db": 11.900737561826206,
+      "uniform_theory_db": 3.925711896793807
+    },
+    {
+      "level_dbfs": -45,
+      "uniform_db": 3.670027113452259,
+      "ulaw_db": 31.411010771466866,
+      "alaw_db": 13.454939460216508,
+      "uniform_theory_db": 4.925711896793807
+    },
+    {
+      "level_dbfs": -44,
+      "uniform_db": 5.405824576984566,
+      "ulaw_db": 30.89432245958379,
+      "alaw_db": 14.930102110769921,
+      "uniform_theory_db": 5.925711896793807
+    },
+    {
+      "level_dbfs": -43,
+      "uniform_db": 7.295563037919922,
+      "ulaw_db": 32.79822416414676,
+      "alaw_db": 16.281563160270505,
+      "uniform_theory_db": 6.925711896793807
+    },
+    {
+      "level_dbfs": -42,
+      "uniform_db": 9.168237810191766,
+      "ulaw_db": 33.44686924865591,
+      "alaw_db": 17.836616093692413,
+      "uniform_theory_db": 7.925711896793807
+    },
+    {
+      "level_dbfs": -41,
+      "uniform_db": 10.6186444253293,
+      "ulaw_db": 34.229944213617244,
+      "alaw_db": 19.331452225427213,
+      "uniform_theory_db": 8.925711896793807
+    },
+    {
+      "level_dbfs": -40,
+      "uniform_db": 11.10998725252788,
+      "ulaw_db": 35.230492002695605,
+      "alaw_db": 20.563039266535824,
+      "uniform_theory_db": 9.925711896793807
+    },
+    {
+      "level_dbfs": -39,
+      "uniform_db": 10.564577924789829,
+      "ulaw_db": 35.399608994318044,
+      "alaw_db": 22.06346449865938,
+      "uniform_theory_db": 10.925711896793807
+    },
+    {
+      "level_dbfs": -38,
+      "uniform_db": 10.639268721021487,
+      "ulaw_db": 32.84399618131087,
+      "alaw_db": 23.560947297601476,
+      "uniform_theory_db": 11.925711896793807
+    },
+    {
+      "level_dbfs": -37,
+      "uniform_db": 12.578156544072742,
+      "ulaw_db": 34.646830283385775,
+      "alaw_db": 25.103895309929047,
+      "uniform_theory_db": 12.925711896793807
+    },
+    {
+      "level_dbfs": -36,
+      "uniform_db": 14.821953905198962,
+      "ulaw_db": 34.23641444465672,
+      "alaw_db": 26.349286812246177,
+      "uniform_theory_db": 13.925711896793807
+    },
+    {
+      "level_dbfs": -35,
+      "uniform_db": 15.795450345450647,
+      "ulaw_db": 34.78724691132176,
+      "alaw_db": 27.448601750519444,
+      "uniform_theory_db": 14.925711896793807
+    },
+    {
+      "level_dbfs": -34,
+      "uniform_db": 14.83939340642224,
+      "ulaw_db": 36.03490841046445,
+      "alaw_db": 28.772888924716998,
+      "uniform_theory_db": 15.925711896793807
+    },
+    {
+      "level_dbfs": -33,
+      "uniform_db": 16.928696711781683,
+      "ulaw_db": 35.874286176163764,
+      "alaw_db": 29.95382215040157,
+      "uniform_theory_db": 16.925711896793807
+    },
+    {
+      "level_dbfs": -32,
+      "uniform_db": 18.809675256633213,
+      "ulaw_db": 37.421979726127226,
+      "alaw_db": 31.45487857841414,
+      "uniform_theory_db": 17.925711896793807
+    },
+    {
+      "level_dbfs": -31,
+      "uniform_db": 18.013682463212316,
+      "ulaw_db": 36.73948715317671,
+      "alaw_db": 32.626489631538185,
+      "uniform_theory_db": 18.925711896793807
+    },
+    {
+      "level_dbfs": -30,
+      "uniform_db": 20.586469204136037,
+      "ulaw_db": 34.81581584669155,
+      "alaw_db": 33.05494958285383,
+      "uniform_theory_db": 19.925711896793807
+    },
+    {
+      "level_dbfs": -29,
+      "uniform_db": 20.10010416051914,
+      "ulaw_db": 35.11082217153443,
+      "alaw_db": 33.12236046731203,
+      "uniform_theory_db": 20.925711896793807
+    },
+    {
+      "level_dbfs": -28,
+      "uniform_db": 22.595447261305207,
+      "ulaw_db": 36.352511667731065,
+      "alaw_db": 34.4154038817537,
+      "uniform_theory_db": 21.925711896793807
+    },
+    {
+      "level_dbfs": -27,
+      "uniform_db": 22.41884597955891,
+      "ulaw_db": 36.76810840589066,
+      "alaw_db": 35.48001020711793,
+      "uniform_theory_db": 22.925711896793807
+    },
+    {
+      "level_dbfs": -26,
+      "uniform_db": 23.883024795730105,
+      "ulaw_db": 37.96769853080039,
+      "alaw_db": 36.60071960146003,
+      "uniform_theory_db": 23.925711896793807
+    },
+    {
+      "level_dbfs": -25,
+      "uniform_db": 25.510031971936176,
+      "ulaw_db": 38.52301779899434,
+      "alaw_db": 37.3239246341482,
+      "uniform_theory_db": 24.925711896793807
+    },
+    {
+      "level_dbfs": -24,
+      "uniform_db": 26.419160943127412,
+      "ulaw_db": 35.26653784042757,
+      "alaw_db": 36.2133752388766,
+      "uniform_theory_db": 25.925711896793807
+    },
+    {
+      "level_dbfs": -23,
+      "uniform_db": 27.36768510198744,
+      "ulaw_db": 35.306361091060275,
+      "alaw_db": 35.24419773762502,
+      "uniform_theory_db": 26.925711896793807
+    },
+    {
+      "level_dbfs": -22,
+      "uniform_db": 28.419108877579173,
+      "ulaw_db": 36.41989075917813,
+      "alaw_db": 36.285070216560364,
+      "uniform_theory_db": 27.925711896793807
+    },
+    {
+      "level_dbfs": -21,
+      "uniform_db": 28.93814757869159,
+      "ulaw_db": 37.324160970856774,
+      "alaw_db": 37.32680378799701,
+      "uniform_theory_db": 28.925711896793807
+    },
+    {
+      "level_dbfs": -20,
+      "uniform_db": 29.745222240972005,
+      "ulaw_db": 38.15955174739238,
+      "alaw_db": 38.07337864922565,
+      "uniform_theory_db": 29.925711896793807
+    },
+    {
+      "level_dbfs": -19,
+      "uniform_db": 31.084949161741832,
+      "ulaw_db": 38.83953460813202,
+      "alaw_db": 38.77558949557549,
+      "uniform_theory_db": 30.925711896793807
+    },
+    {
+      "level_dbfs": -18,
+      "uniform_db": 32.2908671580955,
+      "ulaw_db": 38.28100915688515,
+      "alaw_db": 36.82780442806304,
+      "uniform_theory_db": 31.925711896793807
+    },
+    {
+      "level_dbfs": -17,
+      "uniform_db": 33.241021012157844,
+      "ulaw_db": 37.16824897499584,
+      "alaw_db": 35.64391984229192,
+      "uniform_theory_db": 32.92571189679381
+    },
+    {
+      "level_dbfs": -16,
+      "uniform_db": 34.19952393547005,
+      "ulaw_db": 37.15025558428256,
+      "alaw_db": 36.451021446119334,
+      "uniform_theory_db": 33.92571189679381
+    },
+    {
+      "level_dbfs": -15,
+      "uniform_db": 34.70447545908926,
+      "ulaw_db": 36.84376716192956,
+      "alaw_db": 37.76812641654283,
+      "uniform_theory_db": 34.92571189679381
+    },
+    {
+      "level_dbfs": -14,
+      "uniform_db": 35.580163659804185,
+      "ulaw_db": 37.25896631407227,
+      "alaw_db": 38.21091579868504,
+      "uniform_theory_db": 35.92571189679381
+    },
+    {
+      "level_dbfs": -13,
+      "uniform_db": 36.5907303683054,
+      "ulaw_db": 38.07140911785935,
+      "alaw_db": 38.990131247233826,
+      "uniform_theory_db": 36.92571189679381
+    },
+    {
+      "level_dbfs": -12,
+      "uniform_db": 38.186277606660205,
+      "ulaw_db": 37.2546037865695,
+      "alaw_db": 37.08295960785415,
+      "uniform_theory_db": 37.92571189679381
+    },
+    {
+      "level_dbfs": -11,
+      "uniform_db": 39.12696278449427,
+      "ulaw_db": 36.16156485190996,
+      "alaw_db": 35.774241384333195,
+      "uniform_theory_db": 38.92571189679381
+    },
+    {
+      "level_dbfs": -10,
+      "uniform_db": 39.83993296203365,
+      "ulaw_db": 37.12726527456547,
+      "alaw_db": 36.33078840739532,
+      "uniform_theory_db": 39.92571189679381
+    },
+    {
+      "level_dbfs": -9,
+      "uniform_db": 40.97341289280674,
+      "ulaw_db": 37.009032205746855,
+      "alaw_db": 37.85698328095072,
+      "uniform_theory_db": 40.92571189679381
+    },
+    {
+      "level_dbfs": -8,
+      "uniform_db": 41.971951439833354,
+      "ulaw_db": 38.30440723251784,
+      "alaw_db": 38.12074781672446,
+      "uniform_theory_db": 41.92571189679381
+    },
+    {
+      "level_dbfs": -7,
+      "uniform_db": 43.11745393417966,
+      "ulaw_db": 38.800288732253286,
+      "alaw_db": 38.96185374669186,
+      "uniform_theory_db": 42.92571189679381
+    },
+    {
+      "level_dbfs": -6,
+      "uniform_db": 44.097729909029965,
+      "ulaw_db": 36.696540421243014,
+      "alaw_db": 37.66372920655812,
+      "uniform_theory_db": 43.92571189679381
+    },
+    {
+      "level_dbfs": -5,
+      "uniform_db": 44.96520081037127,
+      "ulaw_db": 35.67607832881574,
+      "alaw_db": 36.1113614113796,
+      "uniform_theory_db": 44.92571189679381
+    },
+    {
+      "level_dbfs": -4,
+      "uniform_db": 45.75482926858708,
+      "ulaw_db": 36.555280957997404,
+      "alaw_db": 36.189799692437916,
+      "uniform_theory_db": 45.92571189679381
+    },
+    {
+      "level_dbfs": -3,
+      "uniform_db": 46.72624964791774,
+      "ulaw_db": 37.71998230734481,
+      "alaw_db": 37.85716459004505,
+      "uniform_theory_db": 46.92571189679381
+    },
+    {
+      "level_dbfs": -2,
+      "uniform_db": 47.72408377750778,
+      "ulaw_db": 38.22154507127516,
+      "alaw_db": 37.962645832025395,
+      "uniform_theory_db": 47.92571189679381
+    },
+    {
+      "level_dbfs": -1,
+      "uniform_db": 48.99380264825049,
+      "ulaw_db": 38.98209235380703,
+      "alaw_db": 38.85249082934269,
+      "uniform_theory_db": 48.92571189679381
+    },
+    {
+      "level_dbfs": 0,
+      "uniform_db": 49.9265793114357,
+      "ulaw_db": 38.46775404222378,
+      "alaw_db": 39.0940377486137,
+      "uniform_theory_db": 49.92571189679381
+    }
+  ],
+  "alias": [
+    {
+      "fs_hz": 8000,
+      "source_hz": 3000,
+      "theory_alias_hz": 3000.0,
+      "measured_hz": 3000.0
+    },
+    {
+      "fs_hz": 8000,
+      "source_hz": 5000,
+      "theory_alias_hz": 3000.0,
+      "measured_hz": 3000.0
+    },
+    {
+      "fs_hz": 8000,
+      "source_hz": 7000,
+      "theory_alias_hz": 1000.0,
+      "measured_hz": 1000.0
+    },
+    {
+      "fs_hz": 8000,
+      "source_hz": 9000,
+      "theory_alias_hz": 1000.0,
+      "measured_hz": 1000.0
+    },
+    {
+      "fs_hz": 8000,
+      "source_hz": 13000,
+      "theory_alias_hz": 3000.0,
+      "measured_hz": 3000.0
+    },
+    {
+      "fs_hz": 6000,
+      "source_hz": 3000,
+      "theory_alias_hz": 3000.0,
+      "measured_hz": 3000.0
+    },
+    {
+      "fs_hz": 6000,
+      "source_hz": 5000,
+      "theory_alias_hz": 1000.0,
+      "measured_hz": 1000.0
+    },
+    {
+      "fs_hz": 6000,
+      "source_hz": 7000,
+      "theory_alias_hz": 1000.0,
+      "measured_hz": 1000.0
+    },
+    {
+      "fs_hz": 6000,
+      "source_hz": 9000,
+      "theory_alias_hz": 3000.0,
+      "measured_hz": 3000.0
+    },
+    {
+      "fs_hz": 6000,
+      "source_hz": 13000,
+      "theory_alias_hz": 1000.0,
+      "measured_hz": 1000.0
+    }
+  ],
+  "hold": {
+    "first_image_hz": 7000,
+    "continuous_hold_db": -16.901960800285135,
+    "discrete_hold_db": -16.60214612788466,
+    "measured_db": -16.60214612788466
+  },
+  "filter_design": {
+    "taps": 409,
+    "passband_edge_hz": 3400,
+    "stopband_edge_hz": 4000,
+    "cutoff_hz": 3700,
+    "max_passband_deviation_db": 0.0007995475965446542,
+    "worst_stopband_db": -79.9314856282193
+  },
+  "link": {
+    "words": 8000,
+    "roundtrip_errors": 0,
+    "sample_rate_hz": 8000,
+    "bits_per_word": 8,
+    "bit_rate": 64000,
+    "first_null_hz": 64000,
+    "minimum_nyquist_hz": 32000.0,
+    "line_clock_hz": 512000,
+    "noise_sigma": 0.35,
+    "test_bits": 2000000,
+    "errors": 4247,
+    "measured_ber": 0.0021235,
+    "theory_ber": 0.0021373669800862794
+  },
+  "pwm": {
+    "lines": [
+      {
+        "khz": 0,
+        "bessel_peak": 0.5,
+        "exact_edge_peak": 0.5000000000000001
+      },
+      {
+        "khz": 1,
+        "bessel_peak": 0.24999990676838524,
+        "exact_edge_peak": 0.2499999067683801
+      },
+      {
+        "khz": 2,
+        "bessel_peak": 1.0670027479913244e-06,
+        "exact_edge_peak": 1.0670027463799414e-06
+      },
+      {
+        "khz": 3,
+        "bessel_peak": 1.0774991429092476e-05,
+        "exact_edge_peak": 1.0774991426647229e-05
+      },
+      {
+        "khz": 4,
+        "bessel_peak": 9.49669989637776e-05,
+        "exact_edge_peak": 9.496699896480165e-05
+      },
+      {
+        "khz": 5,
+        "bessel_peak": 0.0007147194615131822,
+        "exact_edge_peak": 0.0007147194615133023
+      },
+      {
+        "khz": 6,
+        "bessel_peak": 0.004455078700102312,
+        "exact_edge_peak": 0.004455078700103254
+      },
+      {
+        "khz": 7,
+        "bessel_peak": 0.021974813332863694,
+        "exact_edge_peak": 0.021974813332865592
+      },
+      {
+        "khz": 8,
+        "bessel_peak": 0.07948255908323723,
+        "exact_edge_peak": 0.07948255908323378
+      },
+      {
+        "khz": 9,
+        "bessel_peak": 0.18042617677393347,
+        "exact_edge_peak": 0.18042617677393208
+      },
+      {
+        "khz": 10,
+        "bessel_peak": 0.46855573766868375,
+        "exact_edge_peak": 0.4685557376686892
+      },
+      {
+        "khz": 11,
+        "bessel_peak": 0.1804058163023007,
+        "exact_edge_peak": 0.18040581630230154
+      },
+      {
+        "khz": 12,
+        "bessel_peak": 0.07959328846837754,
+        "exact_edge_peak": 0.07959328846837321
+      }
+    ],
+    "example4_levels_dbc": {
+      "7500": -8.113448845997127,
+      "8000": -2.475197154858081,
+      "8500": -8.113444187271014
+    },
+    "example4_sampled_levels_dbc": {
+      "7500": -7.9670428550627035,
+      "8000": -2.4312389978429962,
+      "8500": -7.970310852933553
+    },
+    "overlapping_3khz_case": {
+      "fundamental_peak": 0.27044720165832,
+      "second_harmonic_peak": 0.1786826715395653
+    },
+    "recovery_comparison": [
+      {
+        "fc_hz": 8000,
+        "fs_hz": 480000,
+        "message_hz": 500,
+        "peak": 0.8,
+        "recovery_db": 29.893599724249228,
+        "recovered_peak": 0.7965271774575989
+      },
+      {
+        "fc_hz": 2000,
+        "fs_hz": 480000,
+        "message_hz": 500,
+        "peak": 0.8,
+        "recovery_db": 0.04501589189127844,
+        "recovered_peak": 0.9095332908554153
+      }
+    ],
+    "design_check": [
+      {
+        "fc_hz": 24000,
+        "fs_hz": 4800000,
+        "message_hz": 500,
+        "peak": 0.8,
+        "recovery_db": 40.67174565877136,
+        "recovered_peak": 0.8001478066634415
+      },
+      {
+        "fc_hz": 24000,
+        "fs_hz": 4800000,
+        "message_hz": 1000,
+        "peak": 0.8,
+        "recovery_db": 40.339390111007035,
+        "recovered_peak": 0.797189532936681
+      },
+      {
+        "fc_hz": 24000,
+        "fs_hz": 4800000,
+        "message_hz": 3000,
+        "peak": 0.8,
+        "recovery_db": 40.806993761881984,
+        "recovered_peak": 0.798245094024175
+      }
+    ]
+  },
+  "voice": {
+    "sample_rate": 48000,
+    "samples": 451896,
+    "duration_s": 9.4145,
+    "power": 0.00929465102128896,
+    "sqnr": [
+      {
+        "bits": 2,
+        "speech_sqnr_db": 3.352932619537199,
+        "full_scale_sine_theory_db": 13.80211241711606,
+        "same_power_uniform_model_db": -3.505256743124838
+      },
+      {
+        "bits": 3,
+        "speech_sqnr_db": 6.953610150659948,
+        "full_scale_sine_theory_db": 19.822712330395685,
+        "same_power_uniform_model_db": 2.5153431701547864
+      },
+      {
+        "bits": 4,
+        "speech_sqnr_db": 11.357020695822913,
+        "full_scale_sine_theory_db": 25.84331224367531,
+        "same_power_uniform_model_db": 8.53594308343441
+      },
+      {
+        "bits": 5,
+        "speech_sqnr_db": 16.540966981143733,
+        "full_scale_sine_theory_db": 31.86391215695493,
+        "same_power_uniform_model_db": 14.556542996714034
+      },
+      {
+        "bits": 6,
+        "speech_sqnr_db": 22.167456060549004,
+        "full_scale_sine_theory_db": 37.88451207023456,
+        "same_power_uniform_model_db": 20.577142909993658
+      },
+      {
+        "bits": 7,
+        "speech_sqnr_db": 27.982275967691436,
+        "full_scale_sine_theory_db": 43.90511198351418,
+        "same_power_uniform_model_db": 26.597742823273283
+      },
+      {
+        "bits": 8,
+        "speech_sqnr_db": 33.891435398940935,
+        "full_scale_sine_theory_db": 49.92571189679381,
+        "same_power_uniform_model_db": 32.618342736552904
+      },
+      {
+        "bits": 9,
+        "speech_sqnr_db": 39.777745923898145,
+        "full_scale_sine_theory_db": 55.94631181007343,
+        "same_power_uniform_model_db": 38.63894264983253
+      },
+      {
+        "bits": 10,
+        "speech_sqnr_db": 45.7644971746158,
+        "full_scale_sine_theory_db": 61.96691172335305,
+        "same_power_uniform_model_db": 44.659542563112154
+      },
+      {
+        "bits": 11,
+        "speech_sqnr_db": 51.75320540207543,
+        "full_scale_sine_theory_db": 67.98751163663268,
+        "same_power_uniform_model_db": 50.68014247639177
+      },
+      {
+        "bits": 12,
+        "speech_sqnr_db": 57.735018572667805,
+        "full_scale_sine_theory_db": 74.0081115499123,
+        "same_power_uniform_model_db": 56.7007423896714
+      },
+      {
+        "bits": 13,
+        "speech_sqnr_db": 63.704081958760625,
+        "full_scale_sine_theory_db": 80.02871146319193,
+        "same_power_uniform_model_db": 62.72134230295102
+      },
+      {
+        "bits": 14,
+        "speech_sqnr_db": 69.6981609768725,
+        "full_scale_sine_theory_db": 86.04931137647155,
+        "same_power_uniform_model_db": 68.74194221623065
+      },
+      {
+        "bits": 15,
+        "speech_sqnr_db": 75.58206369484762,
+        "full_scale_sine_theory_db": 92.06991128975118,
+        "same_power_uniform_model_db": 74.76254212951028
+      },
+      {
+        "bits": 16,
+        "speech_sqnr_db": 81.83323859756187,
+        "full_scale_sine_theory_db": 98.0905112030308,
+        "same_power_uniform_model_db": 80.78314204278989
+      }
+    ],
+    "bit_errors": [
+      {
+        "p": 0.0001,
+        "flips": 388,
+        "total_bits": 3615168,
+        "word_error_count": 388,
+        "sqnr_db": 17.677354579927552
+      },
+      {
+        "p": 0.001,
+        "flips": 3496,
+        "total_bits": 3615168,
+        "word_error_count": 3482,
+        "sqnr_db": 8.402801950506667
+      },
+      {
+        "p": 0.01,
+        "flips": 35933,
+        "total_bits": 3615168,
+        "word_error_count": 34714,
+        "sqnr_db": -1.4316938620268544
+      }
+    ]
+  }
+}

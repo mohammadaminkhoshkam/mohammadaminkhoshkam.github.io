@@ -223,6 +223,34 @@
           "label": "Pre-lab report — session 1"
         }
       ]
+    },
+    {
+      "id": "lab-06",
+      "number": 6,
+      "title": "PCM and PWM",
+      "status": "in-progress",
+      "page": "lab-06/prelab.html",
+      "pageLabel": "Open the pre-lab report →",
+      "highlights": [
+        {
+          "k": "Weak-signal μ-law SQNR",
+          "v": "35.23 dB"
+        },
+        {
+          "k": "Observed NRZ BER at σ = 0.35",
+          "v": "0.00212"
+        },
+        {
+          "k": "PWM design quality",
+          "v": "40.34–40.81 dB"
+        }
+      ],
+      "summary": "Pre-lab from the PCM/PWM handout (Experiment 4): sampling, uniform quantization, G.711 companding, PCM link errors, and PWM modulation and recovery.",
+      "tasks": [
+        "Six theory answers, complete design and prediction tables",
+        "GNU Radio simulation, PCM audio comparisons, and PWM spectrum checked against Bessel analysis",
+        "Downloadable PDF, plots, data and four GNU Radio flowgraphs"
+      ]
     }
   ]
 }

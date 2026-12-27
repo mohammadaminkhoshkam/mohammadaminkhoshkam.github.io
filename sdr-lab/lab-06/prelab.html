@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PCM and PWM — Pre-lab</title>
+  <meta name="description" content="SDR Lab PCM and PWM pre-lab: quantization, SQNR, companding, aliasing, PCM BER, PWM spectral lines, design and playback comparisons.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a12'/%3E%3Cpath d='M3 24h4l2-3 2 2 2-14 2 14 2-9 2 9 2-4 2 5h4' stroke='%235ee6ff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/sdr-theme.css">
+  <style>
+    .rep .section-heading { break-inside: avoid; break-after: avoid; }
+    .rep .figx img { width: 100%; }
+    #speech audio { display: block; width: min(250px, 100%); margin-bottom: 4px; }
+    @media print {
+      .rep h2, .rep h3 { break-after: avoid; }
+      .rep p { orphans: 3; widows: 3; }
+      body.sdr { font-size: 9.9pt; }
+      .rep { line-height: 1.46; }
+      .rep .task { margin-top: 12px; padding-top: 10px; }
+      .rep .task h2 { margin: 3px 0 9px; }
+      .rep .sub-h { margin: 12px 0 4px; }
+      .rep .figx { margin: 7px 0 12px; }
+      .rep .figx img { max-height: 89mm; object-fit: contain; }
+      .rep .tbl-wrap { margin: 7px 0 11px; }
+      .rep .tbl th { white-space: normal; }
+      #summary .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #files, #risks { break-inside: avoid; }
+      #speech audio { display: none !important; }
+      #summary .kpi .n { white-space: nowrap; font-size: 1.06rem; }
+      .rep tr { break-inside: avoid; }
+    }
+    @page {
+      margin: 13mm;
+      @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; color: #5a6476; }
+    }
+  </style>
+</head>
+<body class="sdr">
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="../../"><span class="brand-mark">MK</span> M. A. Khoshkam</a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links">
+      <a href="../../">Home</a>
+      <a class="pill" href="../#lab-06">SDR Lab</a>
+      <a href="#theory">Questions</a>
+      <a href="#files">Files</a>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head scope strip">
+    <canvas data-scope data-fc="434" data-span="0.5" aria-hidden="true"></canvas>
+    <div class="container">
+      <a class="eyebrow" href="../#lab-06">← SDR Lab · Lab 06 · Pre-lab</a>
+      <h1>PCM and PWM</h1>
+      <div class="course-meta">
+        <span><b>Team SDR:</b> Mohammad Amin Khoshkam, Sobhan Yarmohammadi</span>
+        <span><b>Course:</b> Software-Defined Radio Laboratory, Sharif University of Technology · Handout Experiment 4</span>
+        <span><b>Execution:</b> GNU Radio 3.10.12.0 · NumPy and SciPy</span>
+        <span class="no-print"><a class="btn" href="../labs/lab-06/pre-report/prelab.pdf">Download PDF</a></span>
+      </div>
+      <nav class="toc" aria-label="Pre-lab sections">
+        <a href="#summary">Summary</a><a href="#theory">Theory questions</a><a href="#design">Design</a><a href="#prediction">Predictions and results</a>
+        <a href="#speech">Speech examples</a><a href="#risks">Risks</a><a href="#files">Files</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="container lab-page rep">
+  <section class="task" id="summary">
+    <div class="section-heading"><span class="kicker">Task 1</span><h2>One-page summary and GNU Radio equivalents</h2></div>
+    <p>PCM represents an analogue waveform by sampling it, quantizing each sample and serializing its code word. At the receiver, a matched bit clock, a hard slicer and a deserializer recover the words. A zero-order hold and low-pass filter reconstruct the waveform. PWM stores the instantaneous amplitude in a pulse width. A low-pass filter recovers the local average when the switching components lie outside the message band.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Experiment</th><th scope="col">What it demonstrates</th><th scope="col">GNU Radio equivalent</th></tr></thead><tbody>
+      <tr><td>12 · Linear PCM</td><td>Sampling, amplitude quantization, code words and reconstruction.</td><td>Low Pass Filter, Keep 1 in N, Float To Short and its scaling blocks, Unpack/Pack K Bits, Repeat and a reconstruction LPF.</td></tr>
+      <tr><td>13 · CODEC</td><td>Nonuniform encoding allocates more resolution to weak signals.</td><td>Float To Short, G.711 μ-law/A-law encoder and decoder, Short To Float, and an aligned RMS error branch.</td></tr>
+      <tr><td>14 · Differential PCM</td><td>A predictor reduces the range of the coded residual by exploiting correlation.</td><td>Delay and weighted Tap/Multiply blocks for prediction, Subtract and quantize the residual, and synchronized reconstruction using Add with the matching predictor.</td></tr>
+      <tr><td>15 · PWM modulation</td><td>A comparator maps the message amplitude to pulse width.</td><td>Signal Source (Saw Tooth), Subtract, Threshold and QT GUI Time/Frequency Sink.</td></tr>
+      <tr><td>16 · PWM demodulation</td><td>The low-pass average reproduces the message as the switching terms are rejected.</td><td>Low Pass Filter, remove the 0.5 DC term, multiply by two and compare with the aligned message.</td></tr>
+    </tbody></table></div>
+    <p>The experiment topics follow the outline and theory supplied with the pre-lab. The flowgraphs and the finite numerical runs below make the corresponding waveforms, code words and spectra available for comparison.</p>
+  </section>
+
+  <section class="task" id="theory">
+    <div class="section-heading"><span class="kicker">Task 2</span><h2>Theory questions</h2></div>
+    <h3 class="sub-h" id="q1">1 · Uniform quantization and the 6.02 dB rule</h3>
+    <p>With full-scale peak <i>V</i> and <i>L</i> = 2<sup>n</sup>, the step is Δ = 2<i>V</i>/<i>L</i>. Integrating <i>e</i>² over a uniform quantization error from −Δ/2 to +Δ/2 gives Δ²/12. For a full-scale sine, <i>P</i><sub>x</sub> = <i>V</i>²/2. Their ratio is (3/2)·2<sup>2n</sup>, giving <b>6.0206<i>n</i> + 1.7609 dB</b>. The high-resolution error model assumes enough visited levels and negligible overload. A peak of 0.9 reduces the prediction by 0.915 dB.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Bits</th><th scope="col">Full-scale sine theory (dB)</th><th scope="col">0.9-peak theory (dB)</th><th scope="col">GNU Radio, 0.9 peak (dB)</th></tr></thead><tbody>
+      <tr><td>4</td><td>25.84</td><td>24.93</td><td>25.51</td></tr>
+      <tr><td>6</td><td>37.88</td><td>36.97</td><td>36.87</td></tr>
+      <tr><td>8</td><td>49.93</td><td>49.01</td><td>49.15</td></tr>
+      <tr><td>12</td><td>74.01</td><td>73.09</td><td>73.07</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/pcm-sqnr.png" alt="SQNR versus word length, and uniform, mu-law and A-law SQNR versus input level"><figcaption>Figure 1. GNU Radio measurements for the 997 Hz sine alongside the uniform model. The level sweep uses the native GNU Radio G.711 codec blocks.</figcaption></figure>
+    <h3 class="sub-h" id="q2">2 · Weak signals and companding</h3>
+    <p>An 8-bit uniform converter gives 49.93 − 30 = <b>19.93 dB</b> for a sine 30 dB below full scale. To reach 40 dB, <i>n</i> ≥ (40 + 30 − 1.7609)/6.0206, so <b>12 bits</b> are required. The achieved model value is 44.01 dB. The supplied μ-law large-signal approximation, 3<i>L</i>²/[ln(1 + μ)]² with μ = 255, gives <b>38.06 dB</b>. Keeping the 1 inside the logarithmic compressor slope gives a continuous-model estimate of 36.77 dB at that amplitude. The actual GNU Radio codecs gave 20.59 dB for uniform, 34.82 dB for μ-law and 33.05 dB for A-law at −30 dBFS. The standardized codecs use discrete segments and finite code words, so their values vary with input level.</p>
+    <h3 class="sub-h" id="q3">3 · Aliasing when sampled at 8 kHz</h3>
+    <p>Fold each frequency to [0, <i>f</i><sub>s</sub>/2] using |<i>f</i> − <i>k f</i><sub>s</sub>| for the nearest sampling harmonic. The 5 and 13 kHz inputs become 3 kHz. The 7 and 9 kHz inputs become 1 kHz.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Input tone (kHz)</th><th scope="col">Predicted alias (kHz)</th><th scope="col">GNU Radio alias (kHz)</th></tr></thead><tbody>
+      <tr><td>3</td><td>3</td><td>3</td></tr>
+      <tr><td>5</td><td>3</td><td>3</td></tr>
+      <tr><td>7</td><td>1</td><td>1</td></tr>
+      <tr><td>9</td><td>1</td><td>1</td></tr>
+      <tr><td>13</td><td>3</td><td>3</td></tr>
+    </tbody></table></div>
+    <p>For speech, pass through 3.4 kHz and begin the stopband at 4.0 kHz. This leaves a 600 Hz transition and a nominal midpoint cutoff of 3.7 kHz. A 409-tap Kaiser FIR at 48 kHz gave approximately 0.001 dB maximum passband deviation and 79.9 dB minimum stopband rejection for this mask.</p>
+    <figure class="figx"><img src="img/pcm-sampling.png" alt="Measured alias tones and the first images from the discrete zero-order hold"><figcaption>Figure 2. Bypassing the anti-alias filter folds the test tones. The lower image around the first sample-rate harmonic is at 7 kHz for a 1 kHz input sampled at 8 kHz.</figcaption></figure>
+    <h3 class="sub-h" id="q4">4 · Bit rate, the first NRZ null and Nyquist bandwidth</h3>
+    <p>The serial PCM rate is <i>R</i><sub>b</sub> = <i>n f</i><sub>s</sub>. Rectangular, polar NRZ pulses have their first positive-frequency null at <i>R</i><sub>b</sub>. An ideal Nyquist pulse would require a one-sided baseband bandwidth of <i>R</i><sub>b</sub>/2. The 44.1 kHz result below uses one channel.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Sampling rate (kHz)</th><th scope="col">Bits per sample</th><th scope="col">Serial rate (kbit/s)</th><th scope="col">First null (kHz)</th><th scope="col">Nyquist minimum (kHz)</th></tr></thead><tbody>
+      <tr><td>8</td><td>8</td><td>64</td><td>64</td><td>32</td></tr>
+      <tr><td>16</td><td>6</td><td>96</td><td>96</td><td>48</td></tr>
+      <tr><td>44.1</td><td>16</td><td>705.6</td><td>705.6</td><td>352.8</td></tr>
+    </tbody></table></div>
+    <figure class="figx"><img src="img/pcm-link.png" alt="Rectangular NRZ spectrum and noisy eye with and without a 32 kHz low-pass filter"><figcaption>Figure 3. At 64 kbit/s the NRZ null is at 64 kHz. The real AWGN test measured 4,247 sign errors in 2,000,000 bits at σ = 0.35. The additional 32 kHz low-pass branch illustrates eye closure from pulse overlap.</figcaption></figure>
+    <h3 class="sub-h" id="q5">5 · Bit flips and the quantization-noise crossover</h3>
+    <p>For an eight-bit offset-binary word, an MSB flip changes the decoded value by ±128Δ. An LSB flip changes it by ±Δ. With normalized full-scale peak 1, Δ = 1/128, so the magnitudes are <b>1</b> and <b>0.0078125</b>. To find the crossover, equate Δ²/12 with <i>p</i>(4<sup>n</sup> − 1)Δ²/3. At <i>n</i> = 8, <b><i>p</i> = 1/[4(4⁸ − 1)] = 3.815 × 10<sup>−6</sup></b>, assuming independent, rare flips.</p>
+    <h3 class="sub-h" id="q6">6 · PWM spectrum and recovery</h3>
+    <p>The 0–1 natural PWM signal uses a rising saw, a cosine message, and duty cycle (1 + <i>m</i>)/2. We report one-sided sinusoidal peak amplitudes, with DC reported directly. For the requested <i>M</i> = 0.5, <i>f</i><sub>m</sub> = 1 kHz and <i>f</i><sub>c</sub> = 10 kHz, the dominant carrier line is |1 + <i>J</i><sub>0</sub>(π/2)|/π ≈ 0.46856. The first sidebands are approximately |<i>J</i><sub>1</sub>(π/2)|/π ≈ 0.18041. To list the weaker lines we summed complex Bessel contributions from all colliding orders on the 1 kHz grid. Integration between the comparator crossing times independently reproduced the values.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Frequency (kHz)</th><th scope="col">Line</th><th scope="col">Bessel peak</th><th scope="col">Edge-integral peak</th></tr></thead><tbody>
+      <tr><td>0</td><td>DC</td><td>0.50000000</td><td>0.50000000</td></tr>
+      <tr><td>1</td><td>Message</td><td>0.24999991</td><td>0.24999991</td></tr>
+      <tr><td>2</td><td>Switching sidebands</td><td>0.00000107</td><td>0.00000107</td></tr>
+      <tr><td>3</td><td>Switching sidebands</td><td>0.00001077</td><td>0.00001077</td></tr>
+      <tr><td>4</td><td>Switching sidebands</td><td>0.00009497</td><td>0.00009497</td></tr>
+      <tr><td>5</td><td>Switching sidebands</td><td>0.00071472</td><td>0.00071472</td></tr>
+      <tr><td>6</td><td>Switching sidebands</td><td>0.00445508</td><td>0.00445508</td></tr>
+      <tr><td>7</td><td>Switching sidebands</td><td>0.02197481</td><td>0.02197481</td></tr>
+      <tr><td>8</td><td>Switching sidebands</td><td>0.07948256</td><td>0.07948256</td></tr>
+      <tr><td>9</td><td>Switching sidebands</td><td>0.18042618</td><td>0.18042618</td></tr>
+      <tr><td>10</td><td>Carrier</td><td>0.46855574</td><td>0.46855574</td></tr>
+      <tr><td>11</td><td>Switching sidebands</td><td>0.18040582</td><td>0.18040582</td></tr>
+      <tr><td>12</td><td>Switching sidebands</td><td>0.07959329</td><td>0.07959329</td></tr>
+    </tbody></table></div>
+    <p>A recovery LPF with a passband through 1 kHz and a nominal cutoff near 1.5 kHz rejects the significant carrier groups at 10 kHz. A 3 kHz carrier puts the first lower sideband at 2 kHz and the second at 1 kHz, where it overlaps the message. In the exact model the 1 kHz peak changes from about 0.250 to 0.270 and the 2 kHz peak rises to about 0.179. Low-pass filtering can suppress the 2 kHz spur with room for a transition. The in-band overlap remains.</p>
+    <figure class="figx"><img src="img/pwm-spectrum.png" alt="The requested PWM spectrum and recovered waveforms for 8 and 2 kHz carriers"><figcaption>Figure 4. The spectrum uses the question’s 1 kHz message and 10 kHz carrier. The recovery comparison uses Example 4’s 500 Hz, 0.8-peak message and the prediction table’s two carriers.</figcaption></figure>
+  </section>
+
+  <section class="task" id="design">
+    <div class="section-heading"><span class="kicker">Task 3 · Table 2</span><h2>Design calculation</h2></div>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Quantity</th><th scope="col">Selected value</th><th scope="col">Numerical basis</th></tr></thead><tbody>
+      <tr><td>Speech sampling and decimation</td><td>8 kS/s, decimate 48 kS/s by 6</td><td>Nyquist frequency is 4.0 kHz, above the 3.4 kHz speech edge.</td></tr>
+      <tr><td>Anti-alias and reconstruction FIR</td><td>3.4 kHz passband, 4.0 kHz stopband, 600 Hz transition. 3.7 kHz nominal midpoint.</td><td>The first reconstruction image starts at 8.0 − 3.4 = 4.6 kHz. The same mask works on both sides.</td></tr>
+      <tr><td>Uniform PCM word length</td><td>10 bits</td><td>Ceil[(40 + 20 − 1.76)/6.02] = 10. Predicted SQNR is 41.97 dB.</td></tr>
+      <tr><td>Resulting bit rate and bandwidth</td><td>80 kbit/s, NRZ first null 80 kHz, Nyquist minimum 40 kHz</td><td>8 kS/s × 10 bits. The supplied byte-based PCM line graph needs a wider word type or explicit bit packing at 10 bits.</td></tr>
+      <tr><td>PWM carrier and recovery filter</td><td>24 kHz carrier. Pass to 3 kHz, stop from 5 kHz and use a nominal 4 kHz midpoint.</td><td>The carrier is eight times the highest message frequency.</td></tr>
+      <tr><td>PWM simulation rate</td><td>4.8 MS/s (200 samples per carrier period)</td><td>At peak 0.8 the model minimum is 103 samples per period. Measured recovery direct ratios at 0.5, 1, 3 kHz were 40.67, 40.34, 40.81 dB.</td></tr>
+    </tbody></table></div>
+    <p>The handout’s pulse-width resolution estimate treats <i>R</i> = <i>f</i><sub>sim</sub>/<i>f</i><sub>c</sub> as a number of quantization levels. The model gives 20 log<sub>10</sub><i>R</i> + 1.76 + 20 log<sub>10</sub><i>M</i> dB. Thus at least 82 samples per carrier period are needed for a unit-peak sine, or at least 103 at <i>M</i> = 0.8. The proposed rate of 4.8 MS/s gives 200 samples per period at 24 kHz. In the sampled comparison with a real reconstruction filter, it met the 40 dB target at 500 Hz, 1 kHz and 3 kHz with <i>M</i> = 0.8. These checks cover the specified tones and amplitude.</p>
+  </section>
+
+  <section class="task" id="prediction">
+    <div class="section-heading"><span class="kicker">Task 4 · Table 3</span><h2>Prediction and simulated measurement</h2></div>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">#</th><th scope="col">Quantity</th><th scope="col">Prediction</th><th scope="col">Observed in the pre-lab</th></tr></thead><tbody>
+      <tr><td>1</td><td>0.9-peak sine SQNR at 4 / 8 / 12 bits</td><td>24.93 / 49.01 / 73.09 dB</td><td>25.51 / 49.15 / 73.07 dB</td></tr>
+      <tr><td>2</td><td>8-bit uniform / μ-law, −40 dBFS</td><td>9.93 / 38.06 dB (handout’s approximation)</td><td>11.11 / 35.23 dB</td></tr>
+      <tr><td>3</td><td>5 kHz tone sampled at 8 / 6 kS/s</td><td>3 / 1 kHz</td><td>3 / 1 kHz</td></tr>
+      <tr><td>4</td><td>First image of 1 kHz tone at 8 kS/s</td><td>−16.90 dBc continuous hold. −16.60 dBc discrete model.</td><td>−16.60 dBc at 7 kHz</td></tr>
+      <tr><td>5</td><td>8 kS/s, 8-bit PCM link</td><td>64 kbit/s and 64 kHz first NRZ null</td><td>64 kbit/s, spectral null at 64 kHz, 0 mismatches in 8,000 native packed words.</td></tr>
+      <tr><td>6</td><td>BER for σ = 0.35 and NRZ ±1</td><td>0.002137</td><td>0.0021235 (4,247 / 2,000,000 bits)</td></tr>
+      <tr><td>7</td><td>Example 4 carrier / lower / upper sidebands vs 500 Hz message</td><td>−2.48 / −8.11 / −8.11 dB</td><td>−2.43 / −7.97 / −7.97 dB with a 480 kS/s comparator.</td></tr>
+      <tr><td>8</td><td>PWM recovery at 8 / 2 kHz carrier</td><td>8 kHz leaves room for filtering. At 2 kHz the switching terms enter the passband.</td><td>29.89 / 0.05 dB waveform recovery ratio.</td></tr>
+    </tbody></table></div>
+    <p>In the hold row, sinc gives −16.90 dB for a continuous rectangular hold. At the 48 kHz simulation clock, repeating each sample six times gives the discrete Dirichlet ratio −16.60 dB. In the PWM rows, the finite simulation rate and the 3–4 kHz LPF explain why recovered quality differs from the simple pulse-width noise estimate. The two carrier tests use the same LPF and the same reference waveform.</p>
+  </section>
+
+  <section class="task" id="speech">
+    <div class="section-heading"><span class="kicker">Optional task</span><h2>PCM encoder, decoder and speech test</h2></div>
+    <p>The code implements the handout’s clipped rounded quantizer, MSB-first offset-binary serialization and inverse decoder. The decoder exactly returned the quantizer codes at every word length from 2 to 16. The supplied archive has no team recording. We used an original 9.41-second synthetic spoken sample in mono at 48 kHz. The numerical input was normalized to peak 1, and all playable examples have the same attenuation.</p>
+    <figure class="figx"><img src="img/pcm-speech.png" alt="Measured speech SQNR from 2 to 16 bits with both full-scale and equal-power uniform theory"><figcaption>Figure 5. Speech uses much less RMS power than a full-scale sine. Comparing at equal power explains most of the gap at longer words. At low word lengths many quiet samples occupy very few codes, so the uniform-error model is less accurate.</figcaption></figure>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Version</th><th scope="col">Measured SQNR (dB)</th><th scope="col">Listen or download</th></tr></thead><tbody>
+      <tr><td>Reference speech</td><td>—</td><td><audio class="no-print" controls preload="none" aria-label="speech-original.wav" src="../labs/lab-06/files/audio/speech-original.wav"></audio><a href="../labs/lab-06/files/audio/speech-original.wav" download>WAV</a></td></tr>
+      <tr><td>12-bit PCM</td><td>57.74</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-12bit.wav" src="../labs/lab-06/files/audio/speech-pcm-12bit.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-12bit.wav" download>WAV</a></td></tr>
+      <tr><td>8-bit PCM</td><td>33.89</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-8bit.wav" src="../labs/lab-06/files/audio/speech-pcm-8bit.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-8bit.wav" download>WAV</a></td></tr>
+      <tr><td>6-bit PCM</td><td>22.17</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-6bit.wav" src="../labs/lab-06/files/audio/speech-pcm-6bit.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-6bit.wav" download>WAV</a></td></tr>
+      <tr><td>4-bit PCM</td><td>11.36</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-4bit.wav" src="../labs/lab-06/files/audio/speech-pcm-4bit.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-4bit.wav" download>WAV</a></td></tr>
+      <tr><td>2-bit PCM</td><td>3.35</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-2bit.wav" src="../labs/lab-06/files/audio/speech-pcm-2bit.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-2bit.wav" download>WAV</a></td></tr>
+    </tbody></table></div>
+    <p>The 12-bit and 8-bit versions preserve weak speech details. At 6 bits the quantization error is more prominent in quiet intervals, especially around consonants. At 4 bits the noise is stronger and very low syllables are flattened. The 2-bit signal often falls into the zero code and has strongly stepped peaks. Using 20 dB measured SQNR as a practical criterion for this clip, 6 bits is the first of the five tested choices to meet it. The clips make the audible difference available for comparison.</p>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th scope="col">Flip probability</th><th scope="col">Flipped bits</th><th scope="col">Corrupted words</th><th scope="col">Recovered SQNR (dB)</th><th scope="col">Listen or download</th></tr></thead><tbody>
+      <tr><td>10<sup>−4</sup></td><td>388 / 3,615,168</td><td>388</td><td>17.68</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-8bit-errors-1e-4.wav" src="../labs/lab-06/files/audio/speech-pcm-8bit-errors-1e-4.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-8bit-errors-1e-4.wav" download>WAV</a></td></tr>
+      <tr><td>10<sup>−3</sup></td><td>3,496 / 3,615,168</td><td>3,482</td><td>8.40</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-8bit-errors-1e-3.wav" src="../labs/lab-06/files/audio/speech-pcm-8bit-errors-1e-3.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-8bit-errors-1e-3.wav" download>WAV</a></td></tr>
+      <tr><td>10<sup>−2</sup></td><td>35,933 / 3,615,168</td><td>34,714</td><td>−1.43</td><td><audio class="no-print" controls preload="none" aria-label="speech-pcm-8bit-errors-1e-2.wav" src="../labs/lab-06/files/audio/speech-pcm-8bit-errors-1e-2.wav"></audio><a href="../labs/lab-06/files/audio/speech-pcm-8bit-errors-1e-2.wav" download>WAV</a></td></tr>
+    </tbody></table></div>
+    <p>Increasing <i>p</i> raises the click density. Occasional MSB flips can introduce a jump near one full-scale peak even when the underlying speech is quiet. For <i>p</i> = 10<sup>−2</sup>, multiple flips and strongly corrupted words become common enough to obscure parts of the sentence.</p>
+  </section>
+
+  <section class="task" id="risks">
+    <div class="section-heading"><span class="kicker">Task 5</span><h2>Three likely errors and how to prevent them</h2></div>
+    <ol class="bul">
+      <li><b>Biased SQNR reading.</b> Use the same sample rate and time alignment for <i>x</i> and <i>x</i><sub>q</sub>, remove filter transients, and subtract before measuring RMS. Use a 997 Hz sine and record its actual level. Normalize the theoretical comparison to that level.</li>
+      <li><b>Aliasing left in the sampled signal.</b> Leave anti-alias filtering enabled for the speech chain, confirm the decimation factor, and check its stopband before Keep 1 in N. Use bypass only for the intentional alias test.</li>
+      <li><b>Insufficient PWM carrier separation or simulation rate.</b> Keep the message within the saw excursion, check that the reconstruction passband excludes the significant switching products, and increase <i>f</i><sub>sim</sub>/<i>f</i><sub>c</sub> when width quantization dominates.</li>
+    </ol>
+  </section>
+
+  <section class="task" id="files">
+    <div class="section-heading"><span class="kicker">Files</span><h2>Flowgraphs, data and reproduction</h2></div>
+    <ul class="bul small"><li><a href="../labs/lab-06/files/pcm_pwm_prelab.py">Reproduction script</a> · <a href="../labs/lab-06/files/measurements.json">Full measured data and run settings</a>.</li><li><a href="../labs/lab-06/files/flowgraphs/lab04_pcm.grc">PCM sampling and quantization</a> · <a href="../labs/lab-06/files/flowgraphs/lab04_compand.grc">G.711 companding</a> · <a href="../labs/lab-06/files/flowgraphs/lab04_pcm_link.grc">PCM line and eye</a> · <a href="../labs/lab-06/files/flowgraphs/lab04_pwm.grc">PWM modulator and detector</a>.</li><li><a href="../labs/lab-06/files/audio/voice-synth.wav">Original synthesized 48 kHz mono source</a> · <a href="../labs/lab-06/pre-report/prelab.pdf">PDF</a>.</li></ul>
+    <p class="small">Codex prepared the numerical runs, plots and report. GNU Radio, NumPy, SciPy and Matplotlib were used for simulation and analysis. Microsoft speech synthesis supplied the original spoken test sentence.</p>
+    <p class="small">References include the supplied <i>PCM and PWM</i> pre-lab and companion theory, which summarize the experiment topics and name F. Ashtiani’s Digital Communications Laboratory manual. The standard defines the G.711 codec used in the companding run. <a href="https://www.itu.int/ITU-T/recommendations/rec.aspx?rec=g.711">ITU-T G.711</a>.</p>
+  </section>
+  </div>
+</main>
+<footer><div class="container"><p><a href="../#lab-06">← SDR Lab</a></p></div></footer>
+<script src="../../assets/js/main.js"></script>
+<script src="../../assets/js/sdr-scope.js"></script>
+</body>
+</html>
