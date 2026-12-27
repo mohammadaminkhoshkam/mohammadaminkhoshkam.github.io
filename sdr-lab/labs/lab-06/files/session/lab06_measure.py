@@ -512,12 +512,12 @@ def pwm(out, captures):
 
 
 def challenge(out, voice):
-    # Identical 48 kbit/s budgets using values supported by the PCM decimator.
-    cases = [(8000, 6), (12000, 4), (6000, 8)]
+    # Both specified configurations use a 64 kbit/s PCM payload.
+    cases = [(8000, 8), (16000, 4)]
     speech = voice[:6 * AUDIO_RATE]
     all_rows = []
     fig, ax = plt.subplots(figsize=(9.4, 3.4), layout="constrained")
-    for (fs, bits), color in zip(cases, (BLUE, ORANGE, TEAL)):
+    for (fs, bits), color in zip(cases, (BLUE, ORANGE)):
         x, _, q, _, _ = pcm(tone(997, AUDIO_RATE, seconds=2), fs, bits)
         guard = fs // 5
         voice_in, _, voice_q, _, recovered = pcm(speech, fs, bits)
@@ -535,7 +535,8 @@ def challenge(out, voice):
         zoh = np.sinc(f / fs) / np.sinc(f / AUDIO_RATE)
         model = db_peak(abs(response) ** 2 * zoh)
         model_cut = int(f[np.where(model < -3)[0][0] - 1])
-        all_rows.append(dict(fs=fs, bits=bits, rate=fs * bits, theoretical_tone_db=theory(bits),
+        all_rows.append(dict(fs=fs, bits=bits, rate=fs * bits, decimation=AUDIO_RATE // fs,
+                             fir_cutoff_hz=0.45 * fs, theoretical_tone_db=theory(bits),
                              tone_db=sqnr(x[guard:-guard], q[guard:-guard]),
                              speech_db=sqnr(voice_in[guard:-guard], voice_q[guard:-guard]),
                              predicted_pass_hz=model_cut, pass_hz=pass_hz, nyquist_hz=fs / 2,

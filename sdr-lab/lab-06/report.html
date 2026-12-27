@@ -37,6 +37,7 @@
       .rep .tbl-wrap { break-inside: auto; }
       .rep thead { display: table-header-group; }
       .rep .audio-list, .rep audio { display: none !important; }
+      .rep #extensions .figx img { max-height: 73mm; }
       .rep #files li { margin: 0.1em 0; }
       .rep #files .tbl-wrap { margin-bottom: 4px; }
       #summary .kpi .n { white-space: nowrap; font-size: 1.06rem; }
@@ -90,14 +91,14 @@
   <div class="container lab-page rep">
   <section class="task" id="summary">
     <div class="section-heading"><span class="kicker">Executive summary</span><h2>PCM and PWM in GNU Radio</h2></div>
-    <p>The experiment followed the five sections of the Lab 6 manual. The PCM runs measured amplitude steps, the serial NRZ signal, eye closure, bit errors, speech quality and aliasing. The PWM runs measured pulse duty cycle, spectral lines and the quality of low-pass recovery. A fixed 48 kbit/s budget made it possible to compare sampling bandwidth and amplitude resolution directly.</p>
+    <p>The experiment followed the five sections of the Lab 6 manual. The PCM runs measured amplitude steps, the serial NRZ signal, eye closure, bit errors, speech quality and aliasing. The PWM runs measured pulse duty cycle, spectral lines and the quality of low-pass recovery. The team challenge compares 8 kS/s with 8 bits and 16 kS/s with 4 bits at the same 64 kbit/s payload rate.</p>
     <div class="kpi">
       <div class="stat"><div class="n">64 kbit/s</div><div class="l">8-bit PCM line rate</div></div>
       <div class="stat"><div class="n">0.000999</div><div class="l">BER at σ = 0.324</div></div>
       <div class="stat"><div class="n">35.23 dB</div><div class="l">μ-law SQNR at −40 dBFS</div></div>
       <div class="stat"><div class="n">35.21 dB</div><div class="l">PWM SINAD, 8 kHz carrier</div></div>
     </div>
-    <p>These are software measurements from finite GNU Radio 3.10.12.0 runs. The measurement script uses the blocks and signal paths in the four supplied flowgraphs, with vector sinks for repeatable capture. Analysis uses the flowgraphs’ Hamming FIR taps, with group delay removed where samples are compared directly. The supplied folder contained four flowgraphs and their generated Python. The speech input is the pre-lab’s synthetic mono 48 kHz WAV. The manual leaves the team allocation blank, so the 48 kbit/s allocation and the two comparison cases are virtual. The audio files let readers check the expected audible effects discussed below.</p>
+    <p>These are software measurements from finite GNU Radio 3.10.12.0 runs. The measurement script uses the blocks and signal paths in the four supplied flowgraphs, with vector sinks for repeatable capture. Analysis uses the flowgraphs’ Hamming FIR taps, with group delay removed where samples are compared directly. The speech input is the pre-lab’s synthetic mono 48 kHz WAV. The comparison uses the two specified team settings with the same input and gain.</p>
   </section>
 
   <section class="task" id="pcm">
@@ -262,20 +263,19 @@
   <section class="task" id="challenge">
     <div class="section-heading"><span class="kicker">Part 5</span><h2>Team challenge with a fixed bit rate</h2></div>
     <ol class="bul">
-      <li>Use three configurations from the PCM decimator that all fit 48 kbit/s. The working case is 8 kS/s × 6 bits. Compare 12 kS/s × 4 bits and 6 kS/s × 8 bits with the same input.</li>
+      <li>In <code>lab06_pcm</code>, set <code>N_dec = 6</code> and <code>n_bits = 8</code> for 8 kS/s. Then set <code>N_dec = 3</code> and <code>n_bits = 4</code> for 16 kS/s. Use the same 48 kS/s source, 0.9-peak tone, and enabled anti-alias filter in both runs. The bit rate is f<sub>s</sub>n = 64 kbit/s in either case.</li>
       <li>Predict the 997 Hz SQNR using the 0.9-peak formula. Predict bandwidth from the two FIR responses and the hold response. Apply a −3 dB criterion relative to a 100 Hz tone.</li>
       <li>Measure the 997 Hz SQNR and sweep in 50 Hz steps up to Nyquist. The measured edge is the last step before the first crossing of −3 dB. The cutoff follows from the entire processing chain, including hold droop.</li>
     </ol>
-    <div class="tbl-wrap" id="table-11"><table class="tbl small"><caption>Table 11. 48 kbit/s team challenge</caption><thead><tr><th scope="col">Virtual case</th><th scope="col">f<sub>s</sub> / n</th><th scope="col">997 Hz SQNR, predicted / measured (dB)</th><th scope="col">Nyquist / −3 dB model / measured (kHz)</th><th scope="col">Speech SQNR (dB)</th><th scope="col">Dominant audible effect</th></tr></thead><tbody>
-      <tr><td>Working case</td><td>8 kS/s / 6 bit</td><td>36.96 / 36.73</td><td>4 / 3.15 / 3.15</td><td>21.65</td><td>Moderate grain and bandwidth loss</td></tr>
-      <tr><td>Comparison A</td><td>12 kS/s / 4 bit</td><td>24.92 / 25.52</td><td>6 / 4.75 / 4.8</td><td>10.93</td><td>Coarse speech quantization and quieter gaps</td></tr>
-      <tr><td>Comparison B</td><td>6 kS/s / 8 bit</td><td>49.00 / 49.15</td><td>3 / 2.35 / 2.35</td><td>33.30</td><td>Smoother amplitude, reduced high-frequency consonants</td></tr>
+    <div class="tbl-wrap" id="table-11"><table class="tbl small"><caption>Table 11. Team configurations at 64 kbit/s</caption><thead><tr><th scope="col">f<sub>s</sub> / n</th><th scope="col">Decimation / FIR cutoff</th><th scope="col">997 Hz SQNR, predicted / measured (dB)</th><th scope="col">Nyquist / −3 dB model / measured (kHz)</th><th scope="col">Speech SQNR (dB)</th><th scope="col">Dominant audible effect</th></tr></thead><tbody>
+      <tr><td>8 kS/s / 8 bit</td><td>6 / 3.6 kHz</td><td>49.00 / 49.01</td><td>4 / 3.15 / 3.15</td><td>33.32</td><td>Cleaner amplitude, less upper-band detail</td></tr>
+      <tr><td>16 kS/s / 4 bit</td><td>3 / 7.2 kHz</td><td>24.92 / 25.51</td><td>8 / 6.4 / 6.4</td><td>10.97</td><td>Wider audio band, stronger quantization distortion</td></tr>
     </tbody></table></div>
-    <figure class="figx"><img src="../labs/lab-06/files/session/data/plots/team-rate-challenge.png" alt="Measured PCM frequency response for three equal-rate configurations."><figcaption>Measured PCM frequency response for three equal-rate configurations.</figcaption></figure>
-    <ul class="audio-list"><li><span>8 kS/s / 6 bit</span><audio controls preload="none" aria-label="8 kS/s / 6 bit" src="../labs/lab-06/files/session/data/audio/challenge-8ksps-6bit.wav"></audio><a href="../labs/lab-06/files/session/data/audio/challenge-8ksps-6bit.wav">WAV</a></li><li><span>12 kS/s / 4 bit</span><audio controls preload="none" aria-label="12 kS/s / 4 bit" src="../labs/lab-06/files/session/data/audio/challenge-12ksps-4bit.wav"></audio><a href="../labs/lab-06/files/session/data/audio/challenge-12ksps-4bit.wav">WAV</a></li><li><span>6 kS/s / 8 bit</span><audio controls preload="none" aria-label="6 kS/s / 8 bit" src="../labs/lab-06/files/session/data/audio/challenge-6ksps-8bit.wav"></audio><a href="../labs/lab-06/files/session/data/audio/challenge-6ksps-8bit.wav">WAV</a></li></ul>
-    <p>The working case is the best balance for the speech sample among these runs. Its 3.15 kHz passband preserves more consonant energy than the 2.35 kHz case while improving speech SQNR by about 11 dB over the 4.8 kHz case. A different speech band or filter would change that choice.</p>
+    <figure class="figx"><img src="../labs/lab-06/files/session/data/plots/team-rate-challenge.png" alt="Measured PCM response at 8 and 16 kS/s with the same 64 kbit/s rate."><figcaption>Measured PCM response at 8 and 16 kS/s with the same 64 kbit/s rate.</figcaption></figure>
+    <ul class="audio-list"><li><span>8 kS/s / 8 bit</span><audio controls preload="none" aria-label="8 kS/s / 8 bit" src="../labs/lab-06/files/session/data/audio/challenge-8ksps-8bit.wav"></audio><a href="../labs/lab-06/files/session/data/audio/challenge-8ksps-8bit.wav">WAV</a></li><li><span>16 kS/s / 4 bit</span><audio controls preload="none" aria-label="16 kS/s / 4 bit" src="../labs/lab-06/files/session/data/audio/challenge-16ksps-4bit.wav"></audio><a href="../labs/lab-06/files/session/data/audio/challenge-16ksps-4bit.wav">WAV</a></li></ul>
+    <p>Doubling the sampling rate extends the measured passband from 3.15 to 6.4 kHz. Reducing the word length from 8 to 4 bits lowers speech SQNR from 33.32 to 10.97 dB, a drop of 22.35 dB. The two generated WAVs use the same synthetic speech segment and playback gain.</p>
     <h3 class="sub-h question" id="q12">Q12. What is the equal-rate trade-off for speech and music?</h3>
-    <p>Raising f<sub>s</sub> at fixed bit rate leaves fewer bits per sample. In Comparison A, upper speech frequencies survive, while the 4-bit quantizer produces strong signal-dependent distortion. In Comparison B, 8 bits preserve amplitude much better, but the 2.35 kHz passband dulls the speech. Use the intermediate case for intelligible voice at this budget. For music, reserve enough sampling bandwidth for the intended high-frequency content, then preserve dynamic range with more bits through efficient coding or a higher total rate. In the tested set, 12 kS/s with 4-bit linear PCM has the widest passband and the coarsest amplitude resolution, so it represents a bandwidth-first compromise for a source with limited dynamic range.</p>
+    <p>At 8 kS/s and 8 bits, the finer amplitude steps keep the voice cleaner, with less detail above about 3.15 kHz. At 16 kS/s and 4 bits, the wider passband preserves more consonant energy and the coarser quantizer produces audible grain, especially on quiet syllables. For the tested voice at 64 kbit/s, choose 8 kS/s and 8 bits. For music, 16 kS/s and 4-bit linear PCM retains more high-frequency detail of these two settings, with a large SQNR penalty. Preserving both musical bandwidth and dynamic range calls for more bitrate or efficient audio coding.</p>
   </section>
 
   <section class="task" id="validation">
@@ -302,7 +302,7 @@
     <h3 class="sub-h question" id="q13">Q13. Where is PWM preferable to PCM?</h3>
     <p>PWM is useful when the receiver is a switched actuator or power stage and the output depends on average energy. For example, an LED driver holds the current constant when the LED is on and uses a duty cycle of 25% or 75% to set approximately 25% or 75% of the average optical output. The switching rate is chosen to avoid perceptible flicker. A transistor, comparator or timer can implement the control directly. PCM is better suited to storing, routing or retransmitting digital samples with exact code words and error protection.</p>
     <h3 class="sub-h">If we repeated the lab</h3>
-    <p>Collect a mono 48 kHz recording from the team, compare the assigned rates with two other teams and document the listening results together. Repeat the noise sweep across several seeds for confidence intervals. Use a longer capture and a comparator-rate sweep to quantify the PWM timing floor, and compare the eye monitor with a second run that puts the simulated bandwidth limit directly in the decision path.</p>
+    <p>Collect a mono 48 kHz recording from the team and compare the two assigned settings with recordings from other teams. Repeat the noise sweep across several seeds for confidence intervals. Use a longer capture and a comparator-rate sweep to quantify the PWM timing floor, and compare the eye monitor with a second run that puts the simulated bandwidth limit directly in the decision path.</p>
   </section>
 
   <section class="task" id="extensions">

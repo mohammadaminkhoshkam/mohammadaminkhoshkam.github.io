@@ -245,7 +245,7 @@
           "v": "35.21 dB"
         }
       ],
-      "summary": "Five virtual lab sections in GNU Radio: PCM coding and NRZ errors, G.711, aliasing and hold images, PWM, and the equal-rate speech challenge.",
+      "summary": "Five virtual lab sections in GNU Radio: PCM and NRZ errors, G.711, aliasing, PWM, and a 64 kbit/s comparison of 8 kS/s × 8 bits with 16 kS/s × 4 bits.",
       "tasks": [
         "Step-by-step report, Tables 5–11, and answers to all 13 numbered questions",
         "Measured and predicted SQNR, BER, aliasing and PWM spectral lines",
